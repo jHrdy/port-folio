@@ -1,0 +1,75 @@
+/* Design tokens — Playful Scientific Editorial (Warm Yellow + Neutral Charcoal / Warm Paper) */
+:root {
+  color-scheme: dark;
+
+  /* Neutral charcoal surfaces */
+  --bg: #141416;
+  --bg-elev: #1a1a1e;
+  --card: #1e1e23;
+  --card-alt: #26262c;
+  --edge: #2f2f37;
+  --edge-strong: #464652;
+  --ink: #f3f1eb;
+  --mute: #9a9892;
+  --grid-line: rgba(243, 241, 235, 0.06);
+
+  /* Signature brand color + restrained scientific data-viz palette */
+  --gold: #f2c12e;
+  --gold-soft: rgba(242, 193, 46, 0.14);
+  --teal: #34b3a0;
+  --orange: #e07a3f;
+  --pink: #d95b7a;
+  --violet: #9580d9;
+  --lime: #9bc456;
+  --blue: #5f95d9;
+  --sky: #56b3cf;
+  --coral: #d96452;
+  --dark: #141416;
+
+  /* Typography */
+  --head: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --body: "Figtree", system-ui, -apple-system, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Restrained corner radii (4–8px) */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+}
+
+[data-mode="light"] {
+  color-scheme: light;
+
+  /* Warm editorial paper surfaces */
+  --bg: #f8f6f0;
+  --bg-elev: #f1eee5;
+  --card: #ffffff;
+  --card-alt: #f4f1e8;
+  --edge: #ddd9ce;
+  --edge-strong: #b8b3a5;
+  --ink: #161618;
+  --mute: #615f59;
+  --grid-line: rgba(22, 22, 24, 0.065);
+
+  --gold: #e5b219;
+  --gold-soft: rgba(229, 178, 25, 0.18);
+  --teal: #178072;
+  --orange: #c4571c;
+  --pink: #ba3257;
+  --violet: #624ab3;
+  --lime: #5c8224;
+  --blue: #2d62ab;
+  --sky: #1e7a96;
+  --coral: #be4432;
+}
+
+/* Chapter accent colors (used cleanly as hairline rules, markers, and data highlights) */
+.c-lime   { --c: var(--lime); }
+.c-blue   { --c: var(--blue); }
+.c-pink   { --c: var(--pink); }
+.c-sky    { --c: var(--sky); }
+.c-violet { --c: var(--violet); }
+.c-teal   { --c: var(--teal); }
+.c-coral  { --c: var(--coral); }
+.c-orange { --c: var(--orange); }
+.c-gold   { --c: var(--gold); }

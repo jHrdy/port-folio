@@ -1,0 +1,452 @@
+/* Reusable UI components — flat scientific editorial style (4–8px radii, 1px borders) */
+
+/* Primary & secondary buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: var(--gold);
+  color: var(--dark);
+  font-weight: 700;
+  font-size: 14.5px;
+  text-decoration: none;
+  transition: background 0.12s, border-color 0.12s, transform 0.08s;
+}
+
+.btn:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.btn.dark {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.btn.line {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--edge-strong);
+}
+
+.btn.line:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--card-alt);
+}
+
+/* Chips & utility buttons */
+.chip,
+.ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--edge);
+  background: transparent;
+  font-weight: 600;
+  font-size: 13.5px;
+  transition: border-color 0.12s, background 0.12s, color 0.12s;
+}
+
+.chip:hover:not(:disabled),
+.ghost:hover:not(:disabled) {
+  border-color: var(--edge-strong);
+  background: var(--card);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--dark);
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: var(--r-xs);
+  font: 600 11px/1 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border: 1px solid var(--edge-strong);
+  color: var(--mute);
+}
+
+.badge--live {
+  background: var(--gold);
+  color: var(--dark);
+  border-color: var(--gold);
+}
+
+.badge--preview {
+  background: var(--card-alt);
+  color: var(--ink);
+  border-color: var(--edge-strong);
+}
+
+/* Flat editorial cards & interactive lab frames */
+.card {
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-md);
+  padding: clamp(16px, 2.2vw, 24px);
+  display: grid;
+  gap: 16px;
+  margin: 0;
+}
+
+.card--lab {
+  background-color: var(--card);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Sliders */
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.sl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  font-weight: 600;
+  font-size: 14px;
+  --t: var(--gold);
+}
+
+.sl input,
+.tilt input {
+  grid-column: 1 / -1;
+}
+
+.sl output {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13.5px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.sl.teal   { --t: var(--teal); }
+.sl.orange { --t: var(--orange); }
+.sl.gold   { --t: var(--gold); }
+.sl.blue   { --t: var(--blue); }
+.sl.violet { --t: var(--violet); }
+.sl.pink   { --t: var(--pink); }
+.sl.coral  { --t: var(--coral); }
+
+input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 34px;
+  background: none;
+  margin: 0;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--edge-strong);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--edge-strong);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: var(--t);
+  border: 2px solid var(--bg);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--t);
+  border: 2px solid var(--bg);
+}
+
+input[type="range"]:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Segmented controls */
+.seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+}
+
+.seg.wrap {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.seg.wrap button {
+  flex: 1 1 auto;
+}
+
+.seg button {
+  min-height: 38px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-sm);
+  background: var(--bg-elev);
+  font-weight: 600;
+  font-size: 13.5px;
+  padding: 5px 12px;
+  line-height: 1.25;
+  transition: border-color 0.12s, background 0.12s, color 0.12s;
+}
+
+.seg button:hover {
+  border-color: var(--edge-strong);
+}
+
+.seg [aria-pressed="true"] {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--dark);
+}
+
+.seg .done::after {
+  content: " ✓";
+}
+
+/* Scientific SVG Plots */
+.plot {
+  width: 100%;
+  height: 340px;
+  display: block;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.plot.low {
+  height: 256px;
+}
+
+.plot.held {
+  cursor: grabbing;
+}
+
+.plot text {
+  font: 500 11.5px var(--mono);
+  fill: var(--mute);
+}
+
+.plot .grid {
+  stroke: var(--edge);
+  stroke-width: 1;
+}
+
+.plot .axis {
+  stroke: var(--edge-strong);
+  stroke-width: 1.5;
+}
+
+.plot .curve {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.8;
+  stroke-linejoin: round;
+}
+
+.plot .fill {
+  fill: var(--gold);
+  opacity: 0.14;
+}
+
+.plot .ghostc {
+  fill: none;
+  stroke: var(--mute);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 5;
+}
+
+.plot .muL {
+  stroke: var(--teal);
+  stroke-width: 2.5;
+}
+
+.plot .sdL {
+  stroke: var(--orange);
+  stroke-width: 2.5;
+}
+
+.plot .h {
+  stroke: var(--bg);
+  stroke-width: 2.5;
+  cursor: grab;
+}
+
+.plot .h.mu { fill: var(--teal); }
+.plot .h.sd { fill: var(--orange); }
+.plot .h.pk { fill: var(--gold); }
+
+.plot .hl {
+  font: 700 13.5px var(--mono);
+  fill: var(--dark);
+  pointer-events: none;
+}
+
+.plot .hot {
+  stroke: var(--pink);
+  stroke-width: 3.5;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.plot .hot.o {
+  stroke: var(--orange);
+}
+
+.plot .dash {
+  stroke-dasharray: 3 7;
+}
+
+.plot .tag {
+  fill: var(--ink);
+  font: 600 13px var(--mono);
+}
+
+.b1 { fill: var(--gold); background: var(--gold); }
+.b2 { fill: var(--orange); background: var(--orange); }
+.b3 { fill: var(--pink); background: var(--pink); }
+
+.plot .zone {
+  fill: var(--gold);
+  opacity: 0.22;
+}
+
+.plot .bar {
+  fill: var(--blue);
+  opacity: 0.6;
+}
+
+/* Progress meter */
+.meter {
+  height: 10px;
+  border-radius: var(--r-xs);
+  background: var(--edge);
+  overflow: hidden;
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-xs);
+  background: var(--gold);
+  transition: width 0.16s ease-out;
+}
+
+.meter .won {
+  background: var(--teal);
+}
+
+/* Feedback & verdict lines */
+.verdict {
+  min-height: 2.8em;
+  color: var(--mute);
+  font-size: 15.5px;
+}
+
+.verdict b {
+  color: var(--ink);
+}
+
+.goal {
+  font-size: 17.5px;
+  font-weight: 500;
+}
+
+.hint {
+  color: var(--mute);
+  font-size: 13.5px;
+}
+
+/* Quiz */
+#quiz {
+  display: grid;
+  gap: 16px;
+}
+
+.q legend {
+  font-weight: 700;
+  font-size: 17px;
+  float: left;
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+.q legend + * {
+  clear: both;
+}
+
+.q button {
+  min-height: 46px;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--edge);
+  background: var(--bg-elev);
+  font-weight: 500;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.q button:hover:enabled {
+  border-color: var(--gold);
+  background: var(--card-alt);
+}
+
+.q .yes {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #091f1c;
+  font-weight: 700;
+}
+
+.q .no {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.q .verdict {
+  min-height: 1.5em;
+}

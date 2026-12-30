@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sigmaplay — Interactive Portfolio Maths &amp; Optimization</title>
+  <meta name="description" content="Learn portfolio optimization by hand. Explore Markov price paths, drag bell curves, map the efficient frontier, and stress-test portfolios through real market crises.">
+  <meta name="theme-color" content="#141416">
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sigmaplay — Portfolio Maths You Can Play With">
+  <meta property="og:description" content="An interactive scientific publication and Portfolio Lab teaching statistics, distributions, risk, and portfolio optimization through hands-on visual experiments.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sigmaplay — Portfolio Maths You Can Play With">
+  <meta name="twitter:description" content="Explore Markov price paths, drag bell curves, map the efficient frontier, and stress-test portfolios through real market crises.">
+
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/views.css">
+
+  <script>
+    try {
+      const saved = JSON.parse(localStorage.getItem('sigmaplay') || '{}');
+      const mode = saved.mode === 'light' ? 'light' : 'dark';
+      document.documentElement.dataset.mode = mode;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.content = mode === 'light' ? '#f8f6f0' : '#141416';
+    } catch {}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="top">
+    <button id="menu" class="ghost" aria-expanded="false" aria-controls="side">Lessons</button>
+
+    <a class="logo" href="#home" aria-label="Sigmaplay home">
+      <svg viewBox="0 0 40 28" aria-hidden="true">
+        <path d="M2 25C13 25 13 4 20 4s7 21 18 21" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round"/>
+        <circle cx="20" cy="4" r="2.8" fill="var(--ink)"/>
+      </svg>
+      <span>Sigmaplay</span>
+    </a>
+
+    <nav class="topnav" aria-label="Primary">
+      <a href="#map" data-nav="map">Course map</a>
+      <a href="#portfolio-lab" data-nav="portfolio-lab" class="nav-lab">Portfolio Lab</a>
+    </nav>
+
+    <div class="stats">
+      <span class="pill" title="Points earned"><b id="xp">0</b> XP</span>
+      <span class="pill streak" title="Days in a row"><b id="streak">1</b>d<i> streak</i></span>
+      <button id="sound" class="ghost" aria-pressed="false" aria-label="Toggle sound effects">Sound off</button>
+      <button id="mode" class="ghost" aria-label="Switch color theme">Light</button>
+    </div>
+  </header>
+
+  <aside id="side" aria-label="Course curriculum"></aside>
+  <div id="shade" hidden></div>
+
+  <main id="main" tabindex="-1">
+    <h1 class="boot">Portfolio maths you can play with</h1>
+  </main>
+
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

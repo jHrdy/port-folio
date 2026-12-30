@@ -1,0 +1,62 @@
+name: Deploy Sigmaplay to GitHub Pages
+
+on:
+  # Manual "prod release" trigger from the GitHub Actions tab
+  workflow_dispatch:
+  # Also triggers if you publish a formal GitHub Release
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  verify-and-build:
+    name: Verify JS & Stage Production Artifact
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js for syntax verification
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check syntax of all ES modules
+        run: |
+          find js -name "*.js" -print0 | xargs -0 -n1 node --check
+          echo "All JavaScript modules passed syntax check."
+
+      - name: Stage clean production site
+        run: |
+          mkdir -p _site
+          cp index.html favicon.svg _site/
+          cp -r css js _site/
+          if [ -f CNAME ]; then cp CNAME _site/; fi
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: Publish Production Release
+    needs: verify-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

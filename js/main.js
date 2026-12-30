@@ -30,7 +30,7 @@ function buildSidebar() {
           .filter((x) => x.m === m)
           .map((x) => {
             const done = store.has('done:' + x.route);
-            const badge = done ? '<em>Done</em>' : x.deepDive ? '<em>Deep</em>' : '';
+            const badge = done ? '<em>Done</em>' : x.deepDive ? '<em>7-Stage</em>' : '';
             return `<a href="#${x.route}" data-r="${x.route}" class="${done ? 'is-done' : ''}"><span>${x.id}</span>${x.title}${badge}</a>`;
           })
           .join('')}
@@ -73,7 +73,7 @@ function refreshSidebarBadges() {
         em = document.createElement('em');
         link.appendChild(em);
       }
-      em.textContent = done ? 'Done' : 'Deep';
+      em.textContent = done ? 'Done' : '7-Stage';
     } else if (em) {
       em.remove();
     }
@@ -107,7 +107,9 @@ store.on((s) => {
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   if (themeMeta) themeMeta.content = s.mode === 'light' ? '#f8f6f0' : '#141416';
 
-  $('mode').textContent = s.mode === 'dark' ? 'Light' : 'Dark';
+  const isDark = s.mode === 'dark';
+  $('mode').textContent = isDark ? 'Dark theme' : 'Light theme';
+  $('mode').setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
   $('sound').textContent = s.sound ? 'Sound on' : 'Sound off';
   $('sound').setAttribute('aria-pressed', String(s.sound));
 

@@ -78,6 +78,19 @@ export function axes(sc, W, H, { zeroY = false, zeroX = false } = {}) {
   return out;
 }
 
+export function axisLabels(W, H, sc, xLabel = '', yLabel = '') {
+  let out = '';
+  if (xLabel) {
+    const cx = (sc.pad.l + W - sc.pad.r) / 2;
+    out += `<text x="${cx.toFixed(1)}" y="${H - 2}" text-anchor="middle" style="font-size:10px;fill:var(--mute);opacity:0.85">${xLabel}</text>`;
+  }
+  if (yLabel) {
+    const cy = (sc.pad.t + H - sc.pad.b) / 2;
+    out += `<text x="11" y="${cy.toFixed(1)}" text-anchor="middle" transform="rotate(-90 11 ${cy.toFixed(1)})" style="font-size:10px;fill:var(--mute);opacity:0.85">${yLabel}</text>`;
+  }
+  return out;
+}
+
 export function polyline(points, sc) {
   if (!points.length) return '';
   return points

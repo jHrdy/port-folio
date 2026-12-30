@@ -37,8 +37,8 @@ export function mapHTML() {
           .map((x, l) => {
             const it = all.find((a) => a.m === m && a.l === l);
             const done = isDone(it);
-            const cls = `${it.deepDive ? 'live' : ''}${done ? ' live done' : ''}`;
-            const tag = done ? '<em>Done</em>' : it.deepDive ? '<em>Deep</em>' : '';
+            const cls = `${it.deepDive ? 'flagship' : ''}${done ? ' done' : ''}`;
+            const tag = done ? '<em>Done</em>' : it.deepDive ? '<em>7-Stage</em>' : '';
             return `<li><a href="#${route(m, l)}" class="${cls.trim()}"><span>${it.id}</span><b>${x[0]}</b>${tag}</a></li>`;
           })
           .join('')}

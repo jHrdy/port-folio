@@ -94,6 +94,18 @@ main:focus {
   top: 12px;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* Structural helpers */
 .in {
   max-width: 1200px;
@@ -146,6 +158,7 @@ main:focus {
 .t-orange { color: var(--orange); }
 .t-pink   { color: var(--pink); }
 .t-gold   { color: var(--gold); }
+.t-coral  { color: var(--coral); }
 
 /* Editorial eyebrow label */
 .eyebrow {

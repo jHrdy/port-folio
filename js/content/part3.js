@@ -23,14 +23,14 @@ export const CONTENT_3 = {
     quiz: [
       {
         q: 'In a pure zero-drift random walk, today’s price is $105 after rising 5 days in a row. What is the expected price tomorrow?',
-        opts: ['$106 (momentum continues)', '$105 (today’s price)', '$100 (reverts to start)'],
-        ans: 1,
+        opts: ['$105 (today’s price)', '$106 (momentum continues)', '$100 (reverts to start)'],
+        ans: 0,
         why: 'Because E[εₜ₊₁] = 0 independently of prior steps, E[Sₜ₊₁ | Sₜ = 105] = $105.',
       },
       {
         q: 'How does the typical spread (standard deviation) of a random walk grow with time t?',
-        opts: ['Proportional to √t', 'Proportional to t²', 'It stays constant'],
-        ans: 0,
+        opts: ['It stays constant', 'Proportional to t²', 'Proportional to √t'],
+        ans: 2,
         why: 'Independent variances sum as t·σ², so standard deviation scales with √t.',
       },
     ],
@@ -58,14 +58,14 @@ export const CONTENT_3 = {
     quiz: [
       {
         q: 'In Geometric Brownian Motion, why does −½σ² appear inside the exponent exp((μ − ½σ²)t + σWₜ)?',
-        opts: ['To account for volatility drag (Itô’s lemma) when compounding random shocks', 'To ensure prices can go negative', 'To remove drift completely'],
-        ans: 0,
+        opts: ['To ensure prices can go negative', 'To account for volatility drag (Itô’s lemma) when compounding random shocks', 'To remove drift completely'],
+        ans: 1,
         why: 'Compounding symmetric +/− percentage shocks reduces geometric growth by ½σ².',
       },
       {
         q: 'Which parameter controls how widely the fan of GBM paths spreads out over time?',
-        opts: ['Volatility σ', 'Initial price S₀', 'Neither — spread is fixed'],
-        ans: 0,
+        opts: ['Neither — spread is fixed', 'Initial price S₀', 'Volatility σ'],
+        ans: 2,
         why: 'The random diffusion term σ dWₜ scales directly with σ.',
       },
     ],
@@ -77,7 +77,7 @@ export const CONTENT_3 = {
       'A spreadsheet that projects “8% every year for 15 years” gives a single clean line — and a dangerously false sense of certainty. <b>Monte Carlo simulation</b> runs hundreds or thousands of randomized market paths to map the full range of plausible futures.',
       'Instead of asking “what will I have?”, Monte Carlo lets you ask far better questions: “What is my <b>10th-percentile downside</b>? What is the probability I miss my retirement target?”',
     ],
-    vizTitle: 'Fan out 200 simulated portfolio futures',
+    vizTitle: 'Fan out 250 simulated portfolio futures',
     vizLead: 'Adjust portfolio return μ and volatility σ, or click “Run new simulation” to project 10-year wealth cones (10th, 50th, and 90th percentiles) from $10,000.',
     formula: 'Sᵢ(t + Δt) = Sᵢ(t) · exp((μ − ½σ²)Δt + σ√Δt · Zᵢ,ₜ)    for i = 1…M',
     terms: [
@@ -93,8 +93,8 @@ export const CONTENT_3 = {
     quiz: [
       {
         q: 'What is the main advantage of Monte Carlo simulation over a deterministic “8% every year” projection?',
-        opts: ['It predicts the exact future stock price', 'It reveals the full distribution of outcomes, including unlucky downside percentiles', 'It eliminates market volatility'],
-        ans: 1,
+        opts: ['It reveals the full distribution of outcomes, including unlucky downside percentiles', 'It predicts the exact future stock price', 'It eliminates market volatility'],
+        ans: 0,
         why: 'Monte Carlo quantifies uncertainty and tail probabilities rather than presenting a single misleading line.',
       },
       {
@@ -128,14 +128,14 @@ export const CONTENT_3 = {
     quiz: [
       {
         q: 'In a GARCH(1, 1) model, what happens after a big shock if persistence (α + β) is 0.97 instead of 0.70?',
-        opts: ['Volatility returns to normal almost immediately', 'Elevated volatility lingers for a much longer period before decaying', 'Volatility drops to zero'],
-        ans: 1,
+        opts: ['Elevated volatility lingers for a much longer period before decaying', 'Volatility returns to normal almost immediately', 'Volatility drops to zero'],
+        ans: 0,
         why: 'Higher α + β means slower exponential decay back to long-run variance.',
       },
       {
         q: 'Which term in σₜ² = ω + α rₜ₋₁² + β σₜ₋₁² causes volatility to jump right after a sudden crash day?',
-        opts: ['α · rₜ₋₁²', 'ω', 'Both stay unchanged'],
-        ans: 0,
+        opts: ['Both stay unchanged', 'ω', 'α · rₜ₋₁²'],
+        ans: 2,
         why: 'A huge negative return rₜ₋₁ makes rₜ₋₁² large, immediately boosting σₜ² through α.',
       },
     ],
@@ -169,8 +169,8 @@ export const CONTENT_3 = {
       },
       {
         q: 'A stock has β = 0.5. When the broad market drops −10%, what move does its systematic exposure predict?',
-        opts: ['About −5%', 'About −20%', 'About +10%'],
-        ans: 0,
+        opts: ['About +10%', 'About −20%', 'About −5%'],
+        ans: 2,
         why: 'Beta scales systematic market moves: 0.5 × (−10%) = −5% (plus any idiosyncratic noise).',
       },
     ],
@@ -233,14 +233,14 @@ export const CONTENT_3 = {
     quiz: [
       {
         q: 'Your portfolio has a 1-day 95% VaR of $50,000. What does that mean?',
-        opts: ['You can never lose more than $50,000 in a day', 'On roughly 5% of trading days (~1 in 20), losses are expected to exceed $50,000', 'Your average daily loss is $50,000'],
-        ans: 1,
+        opts: ['On roughly 5% of trading days (~1 in 20), losses are expected to exceed $50,000', 'You can never lose more than $50,000 in a day', 'Your average daily loss is $50,000'],
+        ans: 0,
         why: 'VaR marks the 5% tail boundary — losses beyond $50,000 occur about 5% of the time.',
       },
       {
         q: 'Moving from 95% VaR to 99% VaR on the same portfolio will make the VaR loss number:',
-        opts: ['Smaller', 'Larger (deeper into the left tail)', 'Identical'],
-        ans: 1,
+        opts: ['Smaller', 'Identical', 'Larger (deeper into the left tail)'],
+        ans: 2,
         why: 'The 1st percentile sits farther into the negative left tail than the 5th percentile.',
       },
     ],
@@ -274,8 +274,8 @@ export const CONTENT_3 = {
       },
       {
         q: 'For any continuous return distribution, how does Expected Shortfall (ES) compare to Value at Risk (VaR) at the same confidence level?',
-        opts: ['ES is always strictly smaller than VaR', 'ES is always greater than or equal to VaR (deeper loss)', 'ES is always exactly 2× VaR'],
-        ans: 1,
+        opts: ['ES is always strictly smaller than VaR', 'ES is always exactly 2× VaR', 'ES is always greater than or equal to VaR (deeper loss)'],
+        ans: 2,
         why: 'Because ES averages losses that are all at least as bad as VaR, ES ≥ VaR always holds.',
       },
     ],
@@ -303,14 +303,14 @@ export const CONTENT_3 = {
     quiz: [
       {
         q: 'Your portfolio drops −50% from its peak. What percentage gain from the bottom is required just to break even?',
-        opts: ['+50%', '+100%', '+200%'],
-        ans: 1,
+        opts: ['+100%', '+50%', '+200%'],
+        ans: 0,
         why: 'From $100 to $50 is −50%; climbing from $50 back to $100 requires +$50 / $50 = +100%.',
       },
       {
         q: 'What does an “underwater chart” display?',
-        opts: ['Cumulative percentage loss below the running previous peak at every point in time', 'Daily trading volume', 'The correlation with bonds'],
-        ans: 0,
+        opts: ['Daily trading volume', 'Cumulative percentage loss below the running previous peak at every point in time', 'The correlation with bonds'],
+        ans: 1,
         why: 'It sits at 0% whenever the portfolio makes new highs and dips below 0% during drawdowns.',
       },
     ],
@@ -338,14 +338,14 @@ export const CONTENT_3 = {
     quiz: [
       {
         q: 'Portfolio A has μ = 11%, σ = 16%. Portfolio B has μ = 8%, σ = 8%. If Rf = 3%, which has the higher Sharpe ratio?',
-        opts: ['Portfolio A (Sharpe 0.50)', 'Portfolio B (Sharpe 0.63)', 'They are equal'],
-        ans: 1,
+        opts: ['Portfolio B (Sharpe 0.63)', 'Portfolio A (Sharpe 0.50)', 'They are equal'],
+        ans: 0,
         why: 'Sharpe A = (11 − 3)/16 = 0.50; Sharpe B = (8 − 3)/8 = 0.625 — Portfolio B earns more excess return per unit of risk.',
       },
       {
         q: 'Geometrically, what is the Sharpe ratio on a Volatility (x) vs. Return (y) chart?',
-        opts: ['The area under the curve', 'The slope of the line from the risk-free rate (0, Rf) to the portfolio', 'The y-intercept'],
-        ans: 1,
+        opts: ['The area under the curve', 'The y-intercept', 'The slope of the line from the risk-free rate (0, Rf) to the portfolio'],
+        ans: 2,
         why: 'Rise / run = (E[Rₚ] − Rf) / (σₚ − 0) = Sharpe ratio.',
       },
     ],
@@ -373,14 +373,14 @@ export const CONTENT_3 = {
     quiz: [
       {
         q: 'Why can a portfolio’s volatility surge far more than individual asset volatilities during a market panic?',
-        opts: ['Because pairwise correlations between risky assets jump upward at the same time, erasing diversification', 'Because portfolio weights suddenly change to 200%', 'Because risk-free rates drop'],
-        ans: 0,
+        opts: ['Because portfolio weights suddenly change to 200%', 'Because pairwise correlations between risky assets jump upward at the same time, erasing diversification', 'Because risk-free rates drop'],
+        ans: 1,
         why: 'Higher off-diagonal correlations ρᵢⱼ increase every cross-term 2wᵢwⱼρᵢⱼσᵢσⱼ inside portfolio variance.',
       },
       {
         q: 'What is the primary goal of portfolio stress testing?',
-        opts: ['Maximizing backtested bull-market returns', 'Discovering hidden vulnerabilities under extreme correlation and volatility regimes before a crisis hits', 'Eliminating the need for bonds'],
-        ans: 1,
+        opts: ['Maximizing backtested bull-market returns', 'Eliminating the need for bonds', 'Discovering hidden vulnerabilities under extreme correlation and volatility regimes before a crisis hits'],
+        ans: 2,
         why: 'Stress tests probe how a portfolio behaves when normal statistical assumptions break down.',
       },
     ],
@@ -393,7 +393,7 @@ export const CONTENT_3 = {
       'Portfolio <b>risk (σₚ)</b>, however, is <i>not</i> a straight-line average whenever correlation ρ < 1! Because variances include the cross-term <b>2 w(1−w) ρ σ_A σ_B</b>, the combined volatility is strictly <b>lower</b> than the weighted average of the two volatilities.',
     ],
     vizTitle: 'Slide the weight mix between Stocks and Bonds',
-    vizLead: 'Drag weight w from 0% Bonds to 100% Stocks. Watch the gold portfolio dot travel along a curved arc — achieving lower risk than the straight dashed line.',
+    vizLead: 'Slide weight w from 0% Bonds to 100% Stocks. Watch the gold portfolio dot travel along a curved arc — achieving lower risk than the straight dashed line.',
     formula: 'μₚ = wμₐ + (1−w)μᵦ    ·    σₚ = √[ w²σₐ² + (1−w)²σᵦ² + 2w(1−w)ρσₐσᵦ ]',
     terms: [
       ['w, 1 − w', 'Portfolio weights summing to 100%'],
@@ -408,14 +408,14 @@ export const CONTENT_3 = {
     quiz: [
       {
         q: 'Asset A has σ = 16% and Asset B has σ = 16%, with correlation ρ = 0. What is the volatility of a 50/50 mix?',
-        opts: ['16.0%', '11.3% (16% / √2)', '8.0%'],
-        ans: 1,
+        opts: ['11.3% (16% / √2)', '16.0%', '8.0%'],
+        ans: 0,
         why: 'σₚ = √(0.25·16² + 0.25·16² + 0) = √(0.5)·16% ≈ 11.3% — a 29% risk drop with zero return loss!',
       },
       {
         q: 'How does expected return behave as you vary weights between two assets?',
-        opts: ['It moves linearly along the weighted average of the two returns', 'It drops below both assets’ returns', 'It depends on correlation ρ'],
-        ans: 0,
+        opts: ['It drops below both assets’ returns', 'It moves linearly along the weighted average of the two returns', 'It depends on correlation ρ'],
+        ans: 1,
         why: 'Expected value is strictly linear and completely independent of correlation.',
       },
     ],
@@ -428,7 +428,7 @@ export const CONTENT_3 = {
       'At ρ = +1, the risk-return frontier is a rigid straight line (zero diversification). As you dial ρ down toward 0, the curve bows sharply left toward lower risk. At ρ = −1, the curve touches the vertical axis — meaning a specific blend achieves <b>zero risk</b>!',
     ],
     vizTitle: 'Bend correlation ρ from +1 down to −1',
-    vizLead: 'Drag the correlation slider ρ between Asset A and Asset B. Watch the curve bow inward toward lower volatility — hitting σ = 0% at ρ = −1.',
+    vizLead: 'Slide the correlation slider ρ between Asset A and Asset B. Watch the curve bow inward toward lower volatility — hitting σ = 0% at ρ = −1.',
     formula: 'ρ = +1  ⇒  σₚ = wσₐ + (1−w)σᵦ    |    ρ = −1  ⇒  σₚ = |wσₐ − (1−w)σᵦ|',
     terms: [
       ['ρ = +1', 'Straight line — risk is just the weighted average, no free lunch'],
@@ -443,14 +443,14 @@ export const CONTENT_3 = {
     quiz: [
       {
         q: 'At what correlation ρ does diversification completely fail to reduce portfolio volatility below the weighted average?',
-        opts: ['ρ = 0', 'ρ = +1', 'ρ = −1'],
-        ans: 1,
+        opts: ['ρ = +1', 'ρ = 0', 'ρ = −1'],
+        ans: 0,
         why: 'When ρ = +1, assets move in exact lockstep and σₚ = wσₐ + (1−w)σᵦ (a straight line).',
       },
       {
         q: 'What happens to the two-asset risk-return curve as correlation ρ decreases from +0.8 down to −0.5?',
-        opts: ['It bows further to the left, offering lower volatility at the same expected return', 'It bows to the right, increasing risk', 'It stays unchanged'],
-        ans: 0,
+        opts: ['It stays unchanged', 'It bows to the right, increasing risk', 'It bows further to the left, offering lower volatility at the same expected return'],
+        ans: 2,
         why: 'Lower ρ reduces the 2w(1−w)ρσₐσᵦ cross-term, shifting every mixed portfolio left toward lower risk.',
       },
     ],
@@ -484,8 +484,8 @@ export const CONTENT_3 = {
       },
       {
         q: 'Which part of the bullet-shaped boundary is the Efficient Frontier?',
-        opts: ['The upper-left edge above the minimum-variance point', 'The lower-right edge', 'Only the single highest-volatility asset'],
-        ans: 0,
+        opts: ['Only the single highest-volatility asset', 'The lower-right edge', 'The upper-left edge above the minimum-variance point'],
+        ans: 2,
         why: 'Above the minimum-variance point, every step right rewards extra risk with the maximum possible return.',
       },
     ],
@@ -519,8 +519,8 @@ export const CONTENT_3 = {
       },
       {
         q: 'What is the Capital Market Line (CML)?',
-        opts: ['The line connecting the risk-free rate to the Max Sharpe tangency portfolio', 'The historical price chart of the S&P 500', 'The horizontal zero-return line'],
-        ans: 0,
+        opts: ['The historical price chart of the S&P 500', 'The line connecting the risk-free rate to the Max Sharpe tangency portfolio', 'The horizontal zero-return line'],
+        ans: 1,
         why: 'Combining cash (Rf) with the Max Sharpe portfolio traces a straight line dominating every other risky mix.',
       },
     ],
@@ -548,14 +548,14 @@ export const CONTENT_3 = {
     quiz: [
       {
         q: 'When you add a strict constraint (like “max 35% in any asset”) to an optimizer, what happens to the theoretical in-sample Efficient Frontier?',
-        opts: ['It shifts outward to higher returns and lower risk', 'It shifts inward or stays equal, because feasible choices were restricted', 'It becomes a vertical line'],
-        ans: 1,
+        opts: ['It shifts inward or stays equal, because feasible choices were restricted', 'It shifts outward to higher returns and lower risk', 'It becomes a vertical line'],
+        ans: 0,
         why: 'Removing feasible weight vectors can never raise the theoretical in-sample maximum.',
       },
       {
         q: 'Why do practitioners intentionally add weight caps even though they lower theoretical in-sample Sharpe?',
-        opts: ['Because caps prevent noisy input errors from creating extreme, fragile single-asset bets', 'Because caps guarantee 0% volatility', 'Because caps raise expected returns'],
-        ans: 0,
+        opts: ['Because caps raise expected returns', 'Because caps guarantee 0% volatility', 'Because caps prevent noisy input errors from creating extreme, fragile single-asset bets'],
+        ans: 2,
         why: 'Guardrails stop the optimizer from over-concentrating on whichever asset had a lucky recent sample.',
       },
     ],
@@ -583,14 +583,14 @@ export const CONTENT_3 = {
     quiz: [
       {
         q: 'Why is naive mean-variance optimization often called an “error maximizer”?',
-        opts: ['It overweights whichever assets happen to have positively biased return estimates and underweights negative errors', 'It cannot compute square roots', 'It always chooses equal weights'],
-        ans: 0,
+        opts: ['It cannot compute square roots', 'It overweights whichever assets happen to have positively biased return estimates and underweights negative errors', 'It always chooses equal weights'],
+        ans: 1,
         why: 'The optimizer aggressively chases the largest noisy return estimates and smallest noisy variances.',
       },
       {
         q: 'What does applying shrinkage (λ > 0) to expected return inputs accomplish?',
-        opts: ['Pulls extreme noisy estimates toward a stable prior, reducing erratic weight swings', 'Doubles portfolio volatility', 'Removes all bonds from the portfolio'],
-        ans: 0,
+        opts: ['Removes all bonds from the portfolio', 'Doubles portfolio volatility', 'Pulls extreme noisy estimates toward a stable prior, reducing erratic weight swings'],
+        ans: 2,
         why: 'Shrinkage dampens sampling noise so small data perturbations don’t whipsaw portfolio weights.',
       },
     ],
@@ -602,8 +602,8 @@ export const CONTENT_3 = {
       'A classic <b>60% Stocks / 40% Bonds</b> portfolio looks balanced in dollars — until you compute each asset’s <b>contribution to total risk</b>. Because stocks are ~3× more volatile than bonds, equities actually drive nearly <b>90% of a 60/40 portfolio’s risk</b>!',
       '<b>Risk Parity</b> allocates weights so every asset class contributes an <i>equal share of total portfolio risk</i>. Meanwhile, <b>Black–Litterman</b> starts from the calm market equilibrium and smoothly blends in your personal views according to your conviction.',
     ],
-    vizTitle: 'Compare Dollar Weights vs. Risk Contribution (60/40 vs. Risk Parity)',
-    vizLead: 'Switch between 60/40 Classic and Risk Parity to see the stark difference between capital allocation (dollars) and actual risk contribution (% of variance).',
+    vizTitle: 'Compare Dollar Weights, Risk Parity & Black–Litterman',
+    vizLead: 'Switch between 60/40 Classic, Risk Parity, and Black–Litterman (with adjustable conviction) to see capital allocation vs. actual risk contribution.',
     formula: 'RCᵢ = wᵢ · (Σw)ᵢ / σₚ    ·    Risk Parity sets  RC₁ = RC₂ = … = RCₙ',
     terms: [
       ['Dollar weight wᵢ', 'Fraction of capital invested in asset i'],
@@ -617,10 +617,10 @@ export const CONTENT_3 = {
     ],
     quiz: [
       {
-        q: 'In a traditional 60% Stocks (σ=16%) / 40% Bonds (σ=6%) portfolio, roughly what share of total portfolio risk comes from Stocks?',
-        opts: ['Exactly 60%', 'Roughly 88–92%', 'Roughly 40%'],
-        ans: 1,
-        why: 'Risk contribution scales with both weight and volatility squared; equities dominate total variance.',
+        q: 'In a traditional 60% Stocks (σ=16%) / 40% Bonds (σ=6%, ρ=0) portfolio, roughly what share of total portfolio risk comes from Stocks?',
+        opts: ['Over 90% (about 94%)', 'Exactly 60%', 'Roughly 40%'],
+        ans: 0,
+        why: 'Risk contribution scales with both weight and variance; at ρ = 0 equities drive ~94% of total variance.',
       },
       {
         q: 'What is the core objective of a Risk Parity portfolio?',
@@ -659,8 +659,8 @@ export const CONTENT_3 = {
       },
       {
         q: 'What is the primary risk-management benefit of periodic portfolio rebalancing?',
-        opts: ['It prevents high-volatility winners from quietly drifting to dominate your entire portfolio risk', 'It eliminates all market drawdowns', 'It predicts next month’s top stock'],
-        ans: 0,
+        opts: ['It predicts next month’s top stock', 'It eliminates all market drawdowns', 'It prevents high-volatility winners from quietly drifting to dominate your entire portfolio risk'],
+        ans: 2,
         why: 'Without rebalancing, equities grow to an ever-larger share of the portfolio, silently increasing crash risk.',
       },
     ],

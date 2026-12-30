@@ -23,14 +23,14 @@ export const CONTENT_1 = {
     quiz: [
       {
         q: 'What happens when you make histogram bins extremely narrow on a small dataset?',
-        opts: ['The shape becomes smooth and hides peaks', 'Random sampling noise looks like fake spikes and gaps', 'The total sample size increases'],
-        ans: 1,
+        opts: ['Random sampling noise looks like fake spikes and gaps', 'The shape becomes smooth and hides peaks', 'The total sample size increases'],
+        ans: 0,
         why: 'Very narrow bins leave only 0, 1, or 2 observations per bucket, exaggerating random noise.',
       },
       {
         q: 'Which property of a dataset is easiest to spot in a histogram?',
-        opts: ['The exact order in which observations occurred over time', 'Whether the data is symmetric, skewed, or has multiple peaks', 'The correlation with another stock'],
-        ans: 1,
+        opts: ['The exact order in which observations occurred over time', 'The correlation with another stock', 'Whether the data is symmetric, skewed, or has multiple peaks'],
+        ans: 2,
         why: 'Histograms discard time order and instead reveal the overall distributional shape.',
       },
     ],
@@ -43,7 +43,7 @@ export const CONTENT_1 = {
       'Because every observation pulls the mean in proportion to its distance, a single crash day or a billionaire walking into a coffee shop drags the mean sharply, while the median barely budges.',
     ],
     vizTitle: 'Pull an outlier along the seesaw',
-    vizLead: 'Drag the outlier slider to move a single extreme observation. Watch how far the teal Mean gets pulled while the yellow Median stays anchored.',
+    vizLead: 'Move the outlier slider to shift a single extreme observation. Watch how far the teal Mean gets pulled while the yellow Median stays anchored.',
     formula: 'x̄ = (1/n) Σ xᵢ    vs.    Median = middle sorted value',
     terms: [
       ['x̄', 'Sample arithmetic mean — sensitive to every value’s magnitude'],
@@ -58,14 +58,14 @@ export const CONTENT_1 = {
     quiz: [
       {
         q: 'Nine daily returns are near 0%, and the tenth is −12%. How do the mean and median compare?',
-        opts: ['Mean is much lower than the median', 'Median is much lower than the mean', 'Both drop by the exact same amount'],
-        ans: 0,
+        opts: ['Median is much lower than the mean', 'Mean is much lower than the median', 'Both drop by the exact same amount'],
+        ans: 1,
         why: 'The −12% crash pulls the mean down by 1.2 percentage points, while the median stays near 0%.',
       },
       {
         q: 'Which measure is more resistant to a single data-entry typo of +500%?',
-        opts: ['Arithmetic mean', 'Median', 'Range'],
-        ans: 1,
+        opts: ['Arithmetic mean', 'Range', 'Median'],
+        ans: 2,
         why: 'The median depends only on the middle rank, not on how far away the largest value sits.',
       },
     ],
@@ -93,8 +93,8 @@ export const CONTENT_1 = {
     quiz: [
       {
         q: 'Why do we square deviations (xᵢ − x̄) instead of simply averaging them?',
-        opts: ['To make the numbers smaller', 'Because unsquared deviations always sum to zero', 'Because variance must always be less than 1'],
-        ans: 1,
+        opts: ['Because unsquared deviations always sum to zero', 'To make the numbers smaller', 'Because variance must always be less than 1'],
+        ans: 0,
         why: 'Deviations above and below the mean balance out exactly to zero.',
       },
       {
@@ -128,14 +128,14 @@ export const CONTENT_1 = {
     quiz: [
       {
         q: 'If your daily return is at the 10th percentile of historical days, what does that mean?',
-        opts: ['Only 10% of days were better than today', 'About 10% of days were worse (or equal) and 90% were better', 'The stock fell by exactly 10%'],
-        ans: 1,
+        opts: ['About 10% of days were worse (or equal) and 90% were better', 'Only 10% of days were better than today', 'The stock fell by exactly 10%'],
+        ans: 0,
         why: 'The p-th percentile marks the value with p% of observations at or below it.',
       },
       {
         q: 'What percentage of observations lie inside the Interquartile Range (between Q1 and Q3)?',
-        opts: ['25%', '50%', '95%'],
-        ans: 1,
+        opts: ['25%', '95%', '50%'],
+        ans: 2,
         why: 'Q1 is the 25th percentile and Q3 is the 75th percentile, capturing the middle 50%.',
       },
     ],
@@ -169,8 +169,8 @@ export const CONTENT_1 = {
       },
       {
         q: 'What is the excess kurtosis of a pure Normal distribution?',
-        opts: ['0 (total kurtosis = 3)', '1', '−3'],
-        ans: 0,
+        opts: ['−3', '1', '0 (total kurtosis = 3)'],
+        ans: 2,
         why: 'Excess kurtosis subtracts the Normal benchmark of 3, so Normal = 0 and fat tails > 0.',
       },
     ],
@@ -183,7 +183,7 @@ export const CONTENT_1 = {
       'In small samples, empirical frequencies swing wildly around the true probability. As trials grow from 10 to 10,000, random noise washes out and the observed share locks onto the true underlying chance <i>p</i>.',
     ],
     vizTitle: 'Watch empirical frequency converge to true probability',
-    vizLead: 'Set the true probability p and run trials from 10 up to 5,000. Notice how misleading a 10-trial streak can look compared to the long-run line.',
+    vizLead: 'Set the true probability p and add trials in batches of 10, 100, or 1,000. Notice how misleading a short streak can look compared to the long-run line.',
     formula: 'P(A) = lim(n → ∞) [ count(A in n trials) / n ]',
     terms: [
       ['P(A)', 'True long-run probability of event A (between 0 and 1)'],
@@ -198,14 +198,14 @@ export const CONTENT_1 = {
     quiz: [
       {
         q: 'A fair coin (p = 0.50) lands Heads 6 times in a row. What is the probability the 7th flip is Heads?',
-        opts: ['Less than 50% because Tails is due', 'Still exactly 50%', 'Greater than 50% because the coin is hot'],
-        ans: 1,
+        opts: ['Still exactly 50%', 'Less than 50% because Tails is due', 'Greater than 50% because the coin is hot'],
+        ans: 0,
         why: 'Independent flips have no memory — believing otherwise is the Gambler’s Fallacy.',
       },
       {
         q: 'Why does a 10-day backtest poorly estimate a strategy’s true win rate?',
-        opts: ['Sampling variance is huge when n is small', 'Probability only applies to coins, not markets', 'Win rates are always 50%'],
-        ans: 0,
+        opts: ['Probability only applies to coins, not markets', 'Sampling variance is huge when n is small', 'Win rates are always 50%'],
+        ans: 1,
         why: 'Empirical frequencies only converge tightly to true probabilities after large numbers of observations.',
       },
     ],
@@ -233,14 +233,14 @@ export const CONTENT_1 = {
     quiz: [
       {
         q: 'Why is rolling a sum of 7 with two fair dice six times more likely than rolling a 2?',
-        opts: ['Dice prefer odd numbers', 'Six different pairs sum to 7, whereas only (1,1) sums to 2', 'Seven is the largest outcome'],
-        ans: 1,
+        opts: ['Six different pairs sum to 7, whereas only (1,1) sums to 2', 'Dice prefer odd numbers', 'Seven is the largest outcome'],
+        ans: 0,
         why: '(1,6), (2,5), (3,4), (4,3), (5,2), and (6,1) all map to X = 7; only (1,1) maps to X = 2.',
       },
       {
         q: 'What must be true of the probabilities P(X = x) across all possible values of X?',
-        opts: ['They must all be equal', 'They must sum to 1', 'They must all be greater than 0.1'],
-        ans: 1,
+        opts: ['They must all be equal', 'They must all be greater than 0.1', 'They must sum to 1'],
+        ans: 2,
         why: 'One of the possible outcomes must occur, so total probability equals 1 (100%).',
       },
     ],
@@ -253,7 +253,7 @@ export const CONTENT_1 = {
       'The <b>Cumulative Distribution Function (CDF)</b>, F(x) = P(X ≤ x), keeps a running total of that area from −∞ up to x. That turns any interval probability into a simple subtraction: P(a ≤ X ≤ b) = F(b) − F(a).',
     ],
     vizTitle: 'Link shaded PDF area to CDF height',
-    vizLead: 'Drag the lower bound a and upper bound b. Notice how the shaded area on the top PDF curve equals the exact vertical gap on the bottom CDF curve.',
+    vizLead: 'Slide the lower bound a and upper bound b. Notice how the shaded area on the top PDF curve equals the exact vertical gap on the bottom CDF curve.',
     formula: 'P(a ≤ X ≤ b) = ∫ₐᵇ f(x) dx = F(b) − F(a)',
     terms: [
       ['f(x)', 'PDF (density) — slope of the CDF; can exceed 1 for narrow distributions'],
@@ -274,8 +274,8 @@ export const CONTENT_1 = {
       },
       {
         q: 'Can the height of a PDF curve f(x) ever be larger than 1?',
-        opts: ['No, because probabilities cannot exceed 1', 'Yes, as long as the total area under the curve equals 1', 'Only for negative values of x'],
-        ans: 1,
+        opts: ['No, because probabilities cannot exceed 1', 'Only for negative values of x', 'Yes, as long as the total area under the curve equals 1'],
+        ans: 2,
         why: 'f(x) is probability per unit width. A narrow distribution (e.g., Uniform on [0, 0.2]) has height 5 and area 5 × 0.2 = 1.',
       },
     ],
@@ -303,8 +303,8 @@ export const CONTENT_1 = {
     quiz: [
       {
         q: 'You pay $10 to play a game with a 10% chance of winning $80 (and 90% chance of $0). What is your expected net profit E[X]?',
-        opts: ['+$8', '−$2', '+$2'],
-        ans: 1,
+        opts: ['−$2', '+$8', '+$2'],
+        ans: 0,
         why: 'Expected gross payout is 0.10 × $80 = $8. Subtracting the $10 ticket leaves E[X] = −$2 per play.',
       },
       {
@@ -338,14 +338,14 @@ export const CONTENT_1 = {
     quiz: [
       {
         q: 'Only 5% of startups become winners. A screening test flags 80% of true winners, but also falsely flags 20% of non-winners. Most flagged startups are:',
-        opts: ['True winners (80%)', 'False positives, because non-winners are 19× more common', 'Guaranteed to succeed'],
-        ans: 1,
+        opts: ['False positives, because non-winners are 19× more common', 'True winners (80%)', 'Guaranteed to succeed'],
+        ans: 0,
         why: 'Out of 100 startups, 4 winners are flagged (80% of 5) vs 19 non-winners (20% of 95), so only 4/23 ≈ 17% of flags are winners.',
       },
       {
         q: 'Geometrically, conditioning on event B means:',
-        opts: ['Adding P(A) and P(B)', 'Restricting attention exclusively to the subset where B occurred', 'Multiplying the sample size by 2'],
-        ans: 1,
+        opts: ['Adding P(A) and P(B)', 'Multiplying the sample size by 2', 'Restricting attention exclusively to the subset where B occurred'],
+        ans: 2,
         why: 'P(A | B) = P(A ∩ B) / P(B) rescales probabilities inside the universe where B is true.',
       },
     ],
@@ -379,8 +379,8 @@ export const CONTENT_1 = {
       },
       {
         q: 'For a Uniform distribution on [0, 4], what is the probability of landing between 1 and 2?',
-        opts: ['0.25 (25%)', '0.50 (50%)', '1.00 (100%)'],
-        ans: 0,
+        opts: ['1.00 (100%)', '0.50 (50%)', '0.25 (25%)'],
+        ans: 2,
         why: 'The interval length is 4 and the sub-interval [1, 2] has length 1, so probability = 1 / 4 = 0.25.',
       },
     ],
@@ -449,8 +449,8 @@ export const CONTENT_1 = {
       },
       {
         q: 'If log-returns r = ln(S₁/S₀) are Normal, what is the lowest possible value of price S₁?',
-        opts: ['−∞', '0 (approached asymptotically, never negative)', 'S₀ / 2'],
-        ans: 1,
+        opts: ['−∞', 'S₀ / 2', '0 (approached asymptotically, never negative)'],
+        ans: 2,
         why: 'Since S₁ = S₀ · eʳ and eʳ > 0 for every real number r, prices stay strictly positive.',
       },
     ],
@@ -484,8 +484,8 @@ export const CONTENT_1 = {
       },
       {
         q: 'What does Student’s t-distribution converge to as ν approaches infinity?',
-        opts: ['Uniform distribution', 'Standard Normal distribution', 'Bernoulli distribution'],
-        ans: 1,
+        opts: ['Uniform distribution', 'Bernoulli distribution', 'Standard Normal distribution'],
+        ans: 2,
         why: 'As ν → ∞, (1 + x²/ν)^(−(ν+1)/2) → e^(−x²/2), recovering the exact Normal bell.',
       },
     ],
@@ -498,7 +498,7 @@ export const CONTENT_1 = {
       'A skilled modeler reads the story behind the data first, then chooses the family whose structural properties (bounds, symmetry, tail decay) match reality.',
     ],
     vizTitle: 'Distribution Zoo — match the mystery sample',
-    vizLead: 'Inspect the empirical histogram and story clue, then select which distribution family generated it. Work through all 5 mystery cases.',
+    vizLead: 'Inspect the empirical histogram and story clue, then select which distribution family generated it. Work through all 4 mystery cases.',
     formula: 'Mechanism  →  Support & Symmetry  →  Tail Behavior  →  Distribution Family',
     terms: [
       ['Support', 'Can values be negative (Normal, t), only positive (Log-Normal), or discrete integers (Binomial)?'],
@@ -513,14 +513,14 @@ export const CONTENT_1 = {
     quiz: [
       {
         q: 'Which distribution best models the future price of a stock 10 years from now (strictly positive, right-skewed)?',
-        opts: ['Bernoulli', 'Log-Normal', 'Uniform'],
-        ans: 1,
+        opts: ['Log-Normal', 'Bernoulli', 'Uniform'],
+        ans: 0,
         why: 'Compounded positive multiplicative returns produce a strictly positive, right-skewed Log-Normal price distribution.',
       },
       {
         q: 'You need to model daily S&P 500 returns while capturing occasional −5σ crashes. Which family is most appropriate?',
-        opts: ['Student’s t with low ν (e.g., ν = 4)', 'Uniform on [−1%, +1%]', 'Bernoulli(0.5)'],
-        ans: 0,
+        opts: ['Uniform on [−1%, +1%]', 'Student’s t with low ν (e.g., ν = 4)', 'Bernoulli(0.5)'],
+        ans: 1,
         why: 'Student’s t preserves symmetry around zero while capturing fat-tailed crash frequency.',
       },
     ],

@@ -19,11 +19,11 @@ export const modules = [
     color: 'blue',
     line: 'Turn chance into numbers.',
     lessons: [
-      ['What Is Probability?', 'Probability is a long-run frequency.', 'Flip a coin once, 100 times, then 10,000 times.'],
+      ['What Is Probability?', 'Probability is a long-run frequency.', 'Flip a coin 10, 100, and 1,000 times and watch the frequency settle.'],
       ['Random Variables', 'A random variable gives every outcome a number.', 'Throw dice onto a number line and stack the results.'],
       ['PDF and CDF', 'Probability is the area under the density.', 'Select an area on one chart and see its height on the other.'],
       ['Expected Value', 'Expected value is a weighted average.', 'Design a slot machine and find out who wins.'],
-      ['Conditional Probability', 'New information changes the odds.', 'Filter a crowd of 1,000 people and count who still glows.'],
+      ['Conditional Probability', 'New information changes the odds.', 'Filter a crowd of 400 signals and count how many are real.'],
     ],
   },
   {
@@ -36,7 +36,7 @@ export const modules = [
       ['The Normal Distribution', 'Two numbers, the mean and the standard deviation, describe the whole bell.', 'Drag the bell curve with your hands.', 'normal-distribution'],
       ['Log-Normal', 'Multiplied growth is lopsided, and prices stay above zero.', 'Switch between adding and multiplying and watch the bell lean.'],
       ["Student's t and Fat Tails", 'Extremes happen more often than the bell says.', 'Race two distributions to the first crash.'],
-      ['Distribution Zoo', 'Know which shape fits which story.', 'Match mystery samples to curves against the clock.'],
+      ['Distribution Zoo', 'Know which shape fits which story.', 'Match mystery samples to their distribution families.'],
     ],
   },
   {
@@ -46,7 +46,7 @@ export const modules = [
     lessons: [
       ['Sample vs Population', 'You only ever see a sample.', 'Buy points and guess the hidden curve.'],
       ['Law of Large Numbers', 'Averages settle down as data grows.', 'Watch dozens of wobbling lines meet at one value.'],
-      ['Central Limit Theorem', 'Averages turn into bells when the variance is finite.', 'Draw any shape and see a bell grow out of it.'],
+      ['Central Limit Theorem', 'Averages turn into bells when the variance is finite.', 'Pick a non-normal shape and see a bell grow out of it.'],
       ['Confidence Intervals', 'What being 95% confident really means.', 'Launch 100 intervals and spot the ones that miss.'],
       ['Estimation Error in Returns', 'Average returns are very hard to pin down.', 'Add years of data and see how slowly the doubt shrinks.'],
     ],
@@ -80,7 +80,7 @@ export const modules = [
     color: 'coral',
     line: 'Build a market from maths.',
     lessons: [
-      ['Random Walk', 'Pure chance also draws trends.', 'Guess the next step and check your hit rate.'],
+      ['Random Walk', 'Pure chance also draws trends.', 'Generate pure 50/50 walks and spot illusory trends.'],
       ['Geometric Brownian Motion', 'A price is drift plus noise.', 'Turn two dials and redraw dozens of glowing paths.'],
       ['Monte Carlo Simulation', 'The future is a distribution, not a number.', 'Fan out 1,000 futures and land them in a histogram.'],
       ['Changing Volatility (GARCH)', 'Storms tend to follow storms.', 'Press Shock and watch the calm return.'],

@@ -1,6 +1,6 @@
 // Interactive visualizations for Modules 7, 8, and 9 (19 bespoke concept widgets).
-import { cdf, pdf, clamp, pct, signed, portfolioStats } from '../math.js';
-import { createPlot, scales, gridX, gridY, axes, polyline, areaPath, rng, randnSeeded, sliderHTML } from './svg.js';
+import { cdf, pdf, clamp, pct, signed, portfolioStats, buildCovMatrix, riskContributions, solveMinVar, solveMaxSharpe } from '../math.js';
+import { createPlot, scales, gridX, gridY, axes, axisLabels, polyline, areaPath, rng, randnSeeded, sliderHTML } from './svg.js';
 import { pop } from '../fx.js';
 
 export const VIZ_3 = {
@@ -156,7 +156,8 @@ export const VIZ_3 = {
       <div class="two">
         ${sliderHTML('vmu', 'Expected return μ', 'teal', 3, 14, 1, 8, '8%')}
         ${sliderHTML('vsig', 'Annual volatility σ', 'orange', 6, 30, 2, 16, '16%')}
-      </div>`;
+      </div>
+      <div class="row"><button class="btn" id="vrerun">Run new simulation</button></div>`;
 
     const svg = host.querySelector('#vsvg');
     let mc = runMc();
@@ -188,6 +189,7 @@ export const VIZ_3 = {
 
     host.querySelector('#vmu').oninput = (e) => { mu = +e.target.value / 100; sync(); onExplore(); };
     host.querySelector('#vsig').oninput = (e) => { sigma = +e.target.value / 100; sync(); onExplore(); };
+    host.querySelector('#vrerun').onclick = () => { seed += 17; pop(4); sync(); onExplore(); };
     sync();
     return () => plot.destroy();
   },
@@ -196,6 +198,7 @@ export const VIZ_3 = {
   '7.4': (host, onExplore) => {
     let persist = 0.92;
     let shockMag = 5.0;
+    let shocks = [15];
 
     const simGarch = () => {
       const longVar = 1.0; // 1% daily sd -> ~16% annual
@@ -205,7 +208,7 @@ export const VIZ_3 = {
       const pts = [];
       let v = longVar;
       for (let t = 0; t <= 80; t++) {
-        const ret = t === 15 ? -shockMag : 0;
+        const ret = shocks.includes(t) ? -shockMag : 0;
         if (t > 0) v = omega + alpha * ret * ret + beta * v;
         pts.push([t, Math.sqrt(v) * Math.sqrt(252)]);
       }
@@ -214,9 +217,13 @@ export const VIZ_3 = {
 
     host.innerHTML = `
       <svg id="vsvg" class="plot low" role="img" aria-label="GARCH conditional volatility spiking on shock and slowly mean-reverting"></svg>
+      <div class="row">
+        <button class="btn" id="vinject">Inject −${shockMag.toFixed(0)}% Shock</button>
+        <button class="ghost" id="vclear">Reset to 1 Shock</button>
+      </div>
       <div class="two">
         ${sliderHTML('vper', 'Persistence (α + β)', 'orange', 65, 97, 2, 92, '0.92')}
-        ${sliderHTML('vshk', 'Day-15 crash shock size', 'pink', 2, 9, 0.5, 5, '−5.0%')}
+        ${sliderHTML('vshk', 'Crash shock size', 'pink', 2, 9, 0.5, 5, '−5.0%')}
       </div>`;
 
     const svg = host.querySelector('#vsvg');
@@ -229,19 +236,33 @@ export const VIZ_3 = {
       out += `<line x1="${sc.pad.l}" x2="${W - sc.pad.r}" y1="${sc.y(15.9)}" y2="${sc.y(15.9)}" class="ghostc"/>`;
       out += `<path d="${areaPath(pts, sc, 0)}" fill="var(--orange)" opacity="0.2"/>`;
       out += `<path d="${polyline(pts, sc)}" stroke="var(--orange)" stroke-width="2.8" fill="none"/>`;
-      out += `<line x1="${sc.x(15)}" x2="${sc.x(15)}" y1="${sc.pad.t}" y2="${sc.y(0)}" stroke="var(--pink)" stroke-dasharray="3 4"/>`;
-      out += `<text x="${sc.x(15) + 6}" y="${sc.pad.t + 12}" fill="var(--pink)">Shock (−${shockMag}%)</text>`;
+      shocks.forEach((day, idx) => {
+        out += `<line x1="${sc.x(day)}" x2="${sc.x(day)}" y1="${sc.pad.t}" y2="${sc.y(0)}" stroke="var(--pink)" stroke-dasharray="3 4"/>`;
+        if (idx === 0 || idx === shocks.length - 1) {
+          out += `<text x="${sc.x(day) + 5}" y="${sc.pad.t + 12 + (idx % 2) * 14}" fill="var(--pink)">Shock d${day}</text>`;
+        }
+      });
       return out + axes(sc, W, H);
     });
 
     const sync = () => {
       host.querySelector('#vpero').textContent = persist.toFixed(2);
       host.querySelector('#vshko').textContent = `−${shockMag.toFixed(1)}%`;
+      host.querySelector('#vinject').textContent = `Inject −${shockMag.toFixed(1)}% Shock`;
       plot.draw();
     };
 
     host.querySelector('#vper').oninput = (e) => { persist = +e.target.value / 100; sync(); onExplore(); };
     host.querySelector('#vshk').oninput = (e) => { shockMag = +e.target.value; sync(); onExplore(); };
+    host.querySelector('#vinject').onclick = () => {
+      const nextDay = shocks.length ? Math.min(72, shocks[shocks.length - 1] + 12) : 15;
+      if (!shocks.includes(nextDay)) shocks.push(nextDay);
+      else shocks = [15, 27];
+      pop(3);
+      sync();
+      onExplore();
+    };
+    host.querySelector('#vclear').onclick = () => { shocks = [15]; pop(5); sync(); };
     sync();
     return () => plot.destroy();
   },
@@ -398,41 +419,69 @@ export const VIZ_3 = {
     return () => plot.destroy();
   },
 
-  // 8.2 Expected Shortfall: Same 95% VaR, unequal tail pain
+  // 8.2 Expected Shortfall: Same 95% VaR (-3.0%), unequal tail pain (exact numerical calibration)
   '8.2': (host, onExplore) => {
     let crashDepth = 9.0; // % loss in hidden tail regime
+    const VAR_CUT = -3.0;
+    const sdA = Math.abs(VAR_CUT) / 1.64485;
+    const esA = (sdA * pdf(1.64485)) / 0.05; // exact Normal 95% ES (~3.76%)
+
+    // Calibrate calm-regime mean mCalm so P(R_B <= -3.0%) = 0.0500 exactly
+    const calibrateB = (depth) => {
+      let lo = -2.0;
+      let hi = 3.0;
+      for (let iter = 0; iter < 32; iter++) {
+        const mid = (lo + hi) / 2;
+        const pTail = 0.96 * cdf(VAR_CUT, mid, 1.45) + 0.04 * cdf(VAR_CUT, -depth, 1.2);
+        if (pTail > 0.05) lo = mid;
+        else hi = mid;
+      }
+      const mCalm = (lo + hi) / 2;
+      const fB = (x) => 0.96 * pdf(x, mCalm, 1.45) + 0.04 * pdf(x, -depth, 1.2);
+      // Exact conditional expectation E[-R | R <= -3] via numerical integration
+      const xStart = -depth - 8;
+      const steps = 400;
+      const dx = (VAR_CUT - xStart) / steps;
+      let area = 0;
+      let weighted = 0;
+      for (let i = 0; i < steps; i++) {
+        const x = xStart + (i + 0.5) * dx;
+        const p = fB(x) * dx;
+        area += p;
+        weighted += -x * p;
+      }
+      return { fB, esB: weighted / Math.max(1e-6, area) };
+    };
 
     host.innerHTML = `
       <svg id="vsvg" class="plot low" role="img" aria-label="Comparing Normal tail vs hidden crash tail with identical 95 percent VaR"></svg>
       <div class="viz-metrics">
         <div class="viz-metric"><span>Both Portfolios 95% VaR</span><strong class="t-gold">−3.0%</strong></div>
-        <div class="viz-metric"><span>Portfolio A (Normal) ES</span><strong class="t-teal">−3.8%</strong></div>
+        <div class="viz-metric"><span>Portfolio A (Normal) ES</span><strong class="t-teal">−${esA.toFixed(1)}%</strong></div>
         <div class="viz-metric"><span>Portfolio B (Crash-Prone) ES</span><strong id="mEsB" class="t-pink">—</strong></div>
       </div>
       ${sliderHTML('vcr', 'Hidden tail crash depth in Portfolio B', 'pink', 4, 15, 0.5, crashDepth, '−9.0%')}`;
 
     const svg = host.querySelector('#vsvg');
     const plot = createPlot(svg, (W, H) => {
+      const { fB } = calibrateB(crashDepth);
       const xs = Array.from({ length: 181 }, (_, i) => -16 + (22 * i) / 180);
-      const sdA = 3.0 / 1.645;
       const ptsA = xs.map((x) => [x, pdf(x, 0, sdA)]);
-      // Mixture: 96% calm + 4% centered around -crashDepth (keeps 5th percentile ~ -3%)
-      const fB = (x) => 0.96 * pdf(x, 0.25, 1.5) + 0.04 * pdf(x, -crashDepth, 1.2);
       const ptsB = xs.map((x) => [x, fB(x)]);
-      const tailB = xs.filter((x) => x <= -3).map((x) => [x, fB(x)]);
+      const tailB = xs.filter((x) => x <= VAR_CUT).map((x) => [x, fB(x)]);
 
       const sc = scales(W, H, [-16, 6], [0, 0.3]);
       let out = gridX(sc, [-15, -10, -5, -3, 0, 5], H, (v) => `${signed(v, 0)}%`);
       out += `<path d="${areaPath(tailB, sc, 0)}" fill="var(--pink)" opacity="0.45"/>`;
       out += `<path d="${polyline(ptsA, sc)}" class="ghostc"/>`;
       out += `<path d="${polyline(ptsB, sc)}" stroke="var(--pink)" stroke-width="2.6" fill="none"/>`;
-      out += `<line x1="${sc.x(-3)}" x2="${sc.x(-3)}" y1="${sc.pad.t}" y2="${sc.y(0)}" stroke="var(--gold)" stroke-width="2.5"/>`;
-      out += `<text x="${sc.x(-3) + 6}" y="${sc.pad.t + 12}" fill="var(--gold)">Identical 95% VaR (−3%)</text>`;
+      out += `<line x1="${sc.x(VAR_CUT)}" x2="${sc.x(VAR_CUT)}" y1="${sc.pad.t}" y2="${sc.y(0)}" stroke="var(--gold)" stroke-width="2.5"/>`;
+      out += `<text x="${sc.x(VAR_CUT) + 6}" y="${sc.pad.t + 12}" fill="var(--gold)">Identical 95% VaR (−3.0%)</text>`;
       return out + axes(sc, W, H);
     });
 
     const sync = () => {
-      const esB = 0.2 * 3.5 + 0.8 * crashDepth;
+      const { esB } = calibrateB(crashDepth);
       host.querySelector('#vcro').textContent = `−${crashDepth.toFixed(1)}%`;
       host.querySelector('#mEsB').textContent = `−${esB.toFixed(1)}%`;
       plot.draw();
@@ -506,35 +555,38 @@ export const VIZ_3 = {
       <div class="two">
         ${sliderHTML('vmu', 'Expected Return μ', 'teal', 4, 18, 0.5, mu, '10.0%')}
         ${sliderHTML('vvol', 'Volatility σ', 'orange', 4, 28, 1, vol, '14%')}
-      </div>`;
+      </div>
+      ${sliderHTML('vrf', 'Risk-free rate Rf', 'gold', 0, 6, 0.5, rf, '3.0%')}`;
 
     const svg = host.querySelector('#vsvg');
     const plot = createPlot(svg, (W, H) => {
       const sh = (mu - rf) / vol;
-      const sc = scales(W, H, [0, 30], [0, 22]);
+      const sc = scales(W, H, [0, 30], [0, 22], { l: 48, r: 18, t: 18, b: 38 });
       let out = gridX(sc, [0, 10, 20, 30], H, (v) => `${v}%`);
       out += gridY(sc, [0, 5, 10, 15, 20], W, (v) => `${v}%`);
       // Benchmark Sharpe = 0.5 line
-      out += `<line x1="${sc.x(0)}" y1="${sc.y(rf)}" x2="${sc.x(28)}" y2="${sc.y(rf + 0.5 * 28)}" class="ghostc"/>`;
+      out += `<line x1="${sc.x(0)}" y1="${sc.y(rf)}" x2="${sc.x(28)}" y2="${sc.y(clamp(rf + 0.5 * 28, 0, 22))}" class="ghostc"/>`;
       // User CAL line
       out += `<line x1="${sc.x(0)}" y1="${sc.y(rf)}" x2="${sc.x(28)}" y2="${sc.y(clamp(rf + sh * 28, 0, 22))}" stroke="var(--gold)" stroke-width="2.8"/>`;
       out += `<circle cx="${sc.x(0)}" cy="${sc.y(rf)}" r="5" fill="var(--teal)"/>`;
       out += `<circle cx="${sc.x(vol)}" cy="${sc.y(mu)}" r="7" fill="var(--gold)" stroke="var(--bg)" stroke-width="2"/>`;
       out += `<text x="${sc.x(vol) + 10}" y="${sc.y(mu) + 4}" fill="var(--gold)" font-weight="700">Sharpe = ${sh.toFixed(2)}</text>`;
-      return out + axes(sc, W, H);
+      return out + axes(sc, W, H) + axisLabels(W, H, sc, 'Volatility (σ)', 'Return (μ)');
     });
 
     const sync = () => {
       const sh = (mu - rf) / vol;
       host.querySelector('#vmuo').textContent = `${mu.toFixed(1)}%`;
       host.querySelector('#vvolo').textContent = `${vol}%`;
-      host.querySelector('#mEx').textContent = `+${(mu - rf).toFixed(1)}%`;
+      host.querySelector('#vrfo').textContent = `${rf.toFixed(1)}%`;
+      host.querySelector('#mEx').textContent = `${signed(mu - rf, 1)}%`;
       host.querySelector('#mSh').textContent = sh.toFixed(2);
       plot.draw();
     };
 
     host.querySelector('#vmu').oninput = (e) => { mu = +e.target.value; sync(); onExplore(); };
     host.querySelector('#vvol').oninput = (e) => { vol = +e.target.value; sync(); onExplore(); };
+    host.querySelector('#vrf').oninput = (e) => { rf = +e.target.value; sync(); onExplore(); };
     sync();
     return () => plot.destroy();
   },
@@ -643,7 +695,7 @@ export const VIZ_3 = {
       out += `<circle cx="${sc.x(bd.s)}" cy="${sc.y(bd.r)}" r="5" fill="var(--blue)"/>`;
       out += `<circle cx="${sc.x(eq.s)}" cy="${sc.y(eq.r)}" r="5" fill="var(--coral)"/>`;
       out += `<circle cx="${sc.x(us)}" cy="${sc.y(ur)}" r="8" fill="var(--gold)" stroke="var(--bg)" stroke-width="2.5"/>`;
-      return out + axes(sc, W, H);
+      return out + axes(sc, W, H) + axisLabels(W, H, sc, 'Volatility (σ)', 'Return (μ)');
     });
 
     const sync = () => {
@@ -693,7 +745,7 @@ export const VIZ_3 = {
       out += `<path d="${polyline(pts, sc)}" stroke="var(--gold)" stroke-width="3" fill="none"/>`;
       const minPt = pts.reduce((best, p) => (p[0] < best[0] ? p : best), pts[0]);
       out += `<circle cx="${sc.x(minPt[0])}" cy="${sc.y(minPt[1])}" r="6.5" fill="var(--teal)" stroke="var(--bg)" stroke-width="2"/>`;
-      return out + axes(sc, W, H);
+      return out + axes(sc, W, H) + axisLabels(W, H, sc, 'Volatility (σ)', 'Return (μ)');
     });
 
     const sync = () => {
@@ -756,7 +808,7 @@ export const VIZ_3 = {
         sorted.forEach((pt) => { if (pt.ret > best + 0.001) { best = pt.ret; edge.push([pt.vol, pt.ret]); } });
         out += `<path d="${polyline(edge, sc)}" stroke="var(--teal)" stroke-width="3" fill="none"/>`;
       }
-      return out + axes(sc, W, H);
+      return out + axes(sc, W, H) + axisLabels(W, H, sc, 'Volatility (σ)', 'Return (μ)');
     });
 
     host.querySelectorAll('[data-n]').forEach((b) => {
@@ -771,47 +823,100 @@ export const VIZ_3 = {
     return () => plot.destroy();
   },
 
-  // 9.4 Minimum Variance and Max Sharpe
+  // 9.4 Minimum Variance and Max Sharpe (computed from 4-asset model with live Rf slider)
   '9.4': (host, onExplore) => {
-    let pick = 'sharpe';
-    const frontier = [
-      [5.6, 4.7], [6.4, 5.9], [7.8, 7.1], [9.5, 8.2], [11.6, 9.3], [14.2, 10.4], [17.5, 11.4], [21.5, 12.4],
+    const assets = [
+      { ret: 0.095, vol: 0.16 },
+      { ret: 0.132, vol: 0.25 },
+      { ret: 0.038, vol: 0.06 },
+      { ret: 0.058, vol: 0.14 },
     ];
-    const gmvp = frontier[0];
-    const tang = frontier[3]; // (9.5%, 8.2%) -> Sharpe = (8.2-3)/9.5 = 0.55
+    const corr = [
+      [1, 0.82, -0.18, 0.06],
+      [0.82, 1, -0.12, 0.02],
+      [-0.18, -0.12, 1, 0.22],
+      [0.06, 0.02, 0.22, 1],
+    ];
+    // Build smooth upper frontier from dense feasible cloud + exact optima
+    const r = rng(904);
+    const gmvpW = solveMinVar(assets, corr);
+    const gmvpSt = portfolioStats(gmvpW, assets, corr, 0.03);
+    const cloud = [gmvpSt];
+    for (let i = 0; i < 4; i++) {
+      const w = [0, 0, 0, 0];
+      w[i] = 1;
+      cloud.push(portfolioStats(w, assets, corr, 0.03));
+    }
+    for (let k = 0; k < 2000; k++) {
+      const raw = assets.map(() => (-Math.log(Math.max(1e-6, r()))) ** (k % 3 === 0 ? 1.8 : 1));
+      const s = raw.reduce((a, b) => a + b, 0);
+      cloud.push(portfolioStats(raw.map((v) => v / s), assets, corr, 0.03));
+    }
+    const sorted = cloud.sort((a, b) => a.vol - b.vol);
+    const frontier = [];
+    let bestR = -Infinity;
+    for (const pt of sorted) {
+      if (pt.vol >= gmvpSt.vol - 1e-4 && pt.ret > bestR + 0.001) {
+        bestR = pt.ret;
+        frontier.push([pt.vol * 100, pt.ret * 100]);
+      }
+    }
+    const interiorSt = portfolioStats([0.2, 0.1, 0.2, 0.5], assets, corr, 0.03);
+
+    let pick = 'sharpe';
+    let rf = 3.0;
 
     host.innerHTML = `
       <div class="seg" role="group" aria-label="Highlight frontier landmark">
         <button data-p="gmvp">Min Variance (GMVP)</button>
         <button data-p="sharpe" aria-pressed="true">Max Sharpe (Tangency)</button>
+        <button data-p="interior">Interior Mix</button>
       </div>
-      <svg id="vsvg" class="plot low" role="img" aria-label="Efficient frontier highlighting GMVP and Max Sharpe tangency portfolio"></svg>
+      <svg id="vsvg" class="plot low" role="img" aria-label="Efficient frontier highlighting GMVP, Max Sharpe tangency portfolio, and an interior mix"></svg>
+      ${sliderHTML('vrf', 'Risk-free rate Rf', 'gold', 0.5, 5.0, 0.5, rf, '3.0%')}
       <p id="vnote" class="verdict"></p>`;
 
     const svg = host.querySelector('#vsvg');
+    const getTang = () => {
+      const w = solveMaxSharpe(assets, corr, rf / 100);
+      return portfolioStats(w, assets, corr, rf / 100);
+    };
+
     const plot = createPlot(svg, (W, H) => {
-      const sc = scales(W, H, [0, 24], [2, 14]);
+      const tang = getTang();
+      const sc = scales(W, H, [0, 26], [0, 14.5], { l: 48, r: 18, t: 18, b: 38 });
       let out = gridX(sc, [0, 6, 12, 18, 24], H, (v) => `${v}%`);
-      out += gridY(sc, [3, 6, 9, 12], W, (v) => `${v}%`);
+      out += gridY(sc, [0, 4, 8, 12], W, (v) => `${v}%`);
       out += `<path d="${polyline(frontier, sc)}" stroke="var(--teal)" stroke-width="3" fill="none"/>`;
 
+      const gx = gmvpSt.vol * 100, gy = gmvpSt.ret * 100;
+      const tx = tang.vol * 100, ty = tang.ret * 100;
+      const ix = interiorSt.vol * 100, iy = interiorSt.ret * 100;
+
       if (pick === 'sharpe') {
-        const slope = (tang[1] - 3) / tang[0];
-        out += `<line x1="${sc.x(0)}" y1="${sc.y(3)}" x2="${sc.x(21)}" y2="${sc.y(clamp(3 + slope * 21, 2, 14))}" stroke="var(--gold)" stroke-width="2" stroke-dasharray="5 4"/>`;
+        const slope = (ty - rf) / Math.max(0.1, tx);
+        out += `<line x1="${sc.x(0)}" y1="${sc.y(rf)}" x2="${sc.x(25)}" y2="${sc.y(clamp(rf + slope * 25, 0, 14.5))}" stroke="var(--gold)" stroke-width="2" stroke-dasharray="5 4"/>`;
+        out += `<circle cx="${sc.x(0)}" cy="${sc.y(rf)}" r="4.5" fill="var(--gold)"/>`;
       }
 
-      out += `<circle cx="${sc.x(gmvp[0])}" cy="${sc.y(gmvp[1])}" r="${pick === 'gmvp' ? 8 : 5}" fill="${pick === 'gmvp' ? 'var(--gold)' : 'var(--mute)'}" stroke="var(--bg)" stroke-width="2"/>`;
-      out += `<circle cx="${sc.x(tang[0])}" cy="${sc.y(tang[1])}" r="${pick === 'sharpe' ? 8 : 5}" fill="${pick === 'sharpe' ? 'var(--gold)' : 'var(--mute)'}" stroke="var(--bg)" stroke-width="2"/>`;
-      out += `<text x="${sc.x(gmvp[0]) + 8}" y="${sc.y(gmvp[1]) + 14}" fill="var(--ink)">GMVP</text>`;
-      out += `<text x="${sc.x(tang[0]) + 10}" y="${sc.y(tang[1]) - 6}" fill="var(--gold)">Max Sharpe</text>`;
-      return out + axes(sc, W, H);
+      out += `<circle cx="${sc.x(ix)}" cy="${sc.y(iy)}" r="${pick === 'interior' ? 7.5 : 4.5}" fill="${pick === 'interior' ? 'var(--coral)' : 'var(--mute)'}" stroke="var(--bg)" stroke-width="2"/>`;
+      out += `<circle cx="${sc.x(gx)}" cy="${sc.y(gy)}" r="${pick === 'gmvp' ? 8 : 5}" fill="${pick === 'gmvp' ? 'var(--gold)' : 'var(--mute)'}" stroke="var(--bg)" stroke-width="2"/>`;
+      out += `<circle cx="${sc.x(tx)}" cy="${sc.y(ty)}" r="${pick === 'sharpe' ? 8 : 5}" fill="${pick === 'sharpe' ? 'var(--gold)' : 'var(--mute)'}" stroke="var(--bg)" stroke-width="2"/>`;
+      out += `<text x="${sc.x(gx) + 8}" y="${sc.y(gy) + 14}" fill="var(--ink)">GMVP</text>`;
+      out += `<text x="${sc.x(tx) + 8}" y="${sc.y(ty) - 8}" fill="var(--gold)">Max Sharpe</text>`;
+      out += `<text x="${sc.x(ix) + 8}" y="${sc.y(iy) + 4}" fill="var(--mute)">Interior</text>`;
+      return out + axes(sc, W, H) + axisLabels(W, H, sc, 'Volatility (σ)', 'Return (μ)');
     });
 
     const sync = () => {
+      const tang = getTang();
+      host.querySelector('#vrfo').textContent = `${rf.toFixed(1)}%`;
       host.querySelector('#vnote').innerHTML =
         pick === 'gmvp'
-          ? '<b>Global Minimum Variance (σ = 5.6%, μ = 4.7%):</b> leftmost tip of the frontier — requires zero expected-return guesses.'
-          : '<b>Max Sharpe Tangency (σ = 9.5%, μ = 8.2%):</b> exact point where the Capital Market Line from Rf = 3% kisses the frontier.';
+          ? `<b>Global Minimum Variance (σ = ${(gmvpSt.vol * 100).toFixed(1)}%, μ = ${(gmvpSt.ret * 100).toFixed(1)}%):</b> leftmost tip of the frontier — requires zero expected-return guesses.`
+          : pick === 'sharpe'
+          ? `<b>Max Sharpe Tangency (σ = ${(tang.vol * 100).toFixed(1)}%, μ = ${(tang.ret * 100).toFixed(1)}%, Sharpe = ${tang.sharpe.toFixed(2)}):</b> raising Rf swings the Capital Market Line upward along the frontier.`
+          : `<b>Interior Mix (σ = ${(interiorSt.vol * 100).toFixed(1)}%, μ = ${(interiorSt.ret * 100).toFixed(1)}%):</b> dominated — frontier portfolios directly above or left deliver better return or lower risk.`;
       plot.draw();
     };
 
@@ -824,42 +929,80 @@ export const VIZ_3 = {
         onExplore();
       };
     });
+    host.querySelector('#vrf').oninput = (e) => { rf = +e.target.value; sync(); onExplore(); };
     sync();
     return () => plot.destroy();
   },
 
-  // 9.5 Constraints: toggle cap & bond floor
+  // 9.5 Constraints: computed frontiers under real-world weight caps & bond floors
   '9.5': (host, onExplore) => {
-    const unc = [[5.6, 4.7], [7.5, 7.0], [10.0, 8.8], [13.5, 10.6], [18.0, 12.1], [23.0, 13.0]];
-    const cap = [[6.0, 4.7], [8.0, 6.7], [10.4, 8.2], [13.0, 9.4], [15.8, 10.1]];
-    const bond = [[5.6, 4.7], [7.6, 6.5], [9.8, 7.6], [12.0, 8.4]];
+    const assets = [
+      { ret: 0.095, vol: 0.16 },
+      { ret: 0.132, vol: 0.25 },
+      { ret: 0.038, vol: 0.06 },
+      { ret: 0.058, vol: 0.14 },
+    ];
+    const corr = [
+      [1, 0.82, -0.18, 0.06],
+      [0.82, 1, -0.12, 0.02],
+      [-0.18, -0.12, 1, 0.22],
+      [0.06, 0.02, 0.22, 1],
+    ];
+    const r = rng(905);
+    const samples = [];
+    for (let i = 0; i < 4; i++) {
+      const w = [0, 0, 0, 0];
+      w[i] = 1;
+      samples.push({ w, st: portfolioStats(w, assets, corr) });
+    }
+    for (let k = 0; k < 3500; k++) {
+      const raw = assets.map(() => (-Math.log(Math.max(1e-6, r()))) ** (k % 3 === 0 ? 1.8 : 1));
+      const s = raw.reduce((a, b) => a + b, 0);
+      const w = raw.map((v) => v / s);
+      samples.push({ w, st: portfolioStats(w, assets, corr) });
+    }
+    const buildEdge = (filterFn) => {
+      const pts = samples.filter(filterFn).map((x) => x.st).sort((a, b) => a.vol - b.vol);
+      const edge = [];
+      let best = -Infinity;
+      for (const pt of pts) {
+        if (pt.ret > best + 0.0012) {
+          best = pt.ret;
+          edge.push([pt.vol * 100, pt.ret * 100]);
+        }
+      }
+      return edge;
+    };
+    const unc = buildEdge(() => true);
+    const cap = buildEdge(({ w }) => w.every((wi) => wi <= 0.4001));
+    const bond = buildEdge(({ w }) => w[2] >= 0.25);
     let rule = 'none';
 
     host.innerHTML = `
       <div class="seg" role="group" aria-label="Portfolio constraint">
         <button data-r="none" aria-pressed="true">Long-Only (Baseline)</button>
-        <button data-r="cap">Max 35% per Asset</button>
-        <button data-r="bond">Min 40% Gov Bonds</button>
+        <button data-r="cap">Max 40% per Asset</button>
+        <button data-r="bond">Min 25% Gov Bonds</button>
       </div>
       <svg id="vsvg" class="plot low" role="img" aria-label="Constrained efficient frontier shifted inward compared to unconstrained frontier"></svg>
       <p id="vnote" class="verdict"></p>`;
 
     const svg = host.querySelector('#vsvg');
     const plot = createPlot(svg, (W, H) => {
-      const sc = scales(W, H, [4, 24], [4, 14]);
-      let out = gridX(sc, [5, 10, 15, 20], H, (v) => `${v}%`);
+      const sc = scales(W, H, [4, 26], [3.5, 14], { l: 48, r: 18, t: 18, b: 38 });
+      let out = gridX(sc, [5, 10, 15, 20, 25], H, (v) => `${v}%`);
       out += gridY(sc, [4, 8, 12], W, (v) => `${v}%`);
       out += `<path d="${polyline(unc, sc)}" class="ghostc"/>`;
       const active = rule === 'none' ? unc : rule === 'cap' ? cap : bond;
       out += `<path d="${polyline(active, sc)}" stroke="var(--gold)" stroke-width="3" fill="none"/>`;
       out += `<text x="${sc.pad.l + 10}" y="${sc.pad.t + 10}" fill="var(--mute)">--- Baseline Long-Only</text>`;
-      return out + axes(sc, W, H);
+      return out + axes(sc, W, H) + axisLabels(W, H, sc, 'Volatility (σ)', 'Return (μ)');
     });
 
     const notes = {
       none: '<b>Baseline long-only frontier:</b> reaches high returns by concentrating heavily in Tech/Equities.',
-      cap: '<b>Max 35% cap:</b> clips the extreme right tip and shifts slightly inward — trading tiny in-sample Sharpe for much safer diversification.',
-      bond: '<b>Min 40% Bonds floor:</b> keeps total volatility bounded under 12%, ideal for conservative mandates.',
+      cap: '<b>Max 40% cap:</b> clips the extreme right tip and shifts slightly inward — trading tiny in-sample Sharpe for much safer diversification.',
+      bond: '<b>Min 25% Bonds floor:</b> caps maximum volatility while preserving almost all of the low-to-mid risk frontier.',
     };
 
     host.querySelectorAll('[data-r]').forEach((b) => {
@@ -876,36 +1019,52 @@ export const VIZ_3 = {
     return () => plot.destroy();
   },
 
-  // 9.6 When Optimization Breaks: shake μ + shrinkage slider
+  // 9.6 When Optimization Breaks: real Markowitz sensitivity to ±1.5% μ noise + μ shrinkage
   '9.6': (host, onExplore) => {
     const names = ['US Eq', 'Tech', 'Bonds', 'Gold'];
-    const baseW = [0.35, 0.25, 0.25, 0.15];
-    let shaken = [0.35, 0.25, 0.25, 0.15];
-    let shrink = 0.0;
-    let shakeCount = 0;
-
-    const presets = [
-      [0.05, 0.72, 0.18, 0.05],
-      [0.68, 0.04, 0.08, 0.2],
-      [0.12, 0.08, 0.15, 0.65],
+    const baseAssets = [
+      { ret: 0.088, vol: 0.16 },
+      { ret: 0.108, vol: 0.22 },
+      { ret: 0.044, vol: 0.06 },
+      { ret: 0.064, vol: 0.14 },
     ];
+    const corr = [
+      [1, 0.84, -0.1, 0.1],
+      [0.84, 1, -0.05, 0.05],
+      [-0.1, -0.05, 1, 0.2],
+      [0.1, 0.05, 0.2, 1],
+    ];
+    const priorMean = baseAssets.reduce((a, x) => a + x.ret, 0) / baseAssets.length;
+    let noise = [0, 0, 0, 0];
+    let shrink = 0.0;
+    let seed = 906;
+
+    const getWeights = () => {
+      const assets = baseAssets.map((a, i) => {
+        const sampleMu = a.ret + noise[i];
+        const shrunkMu = (1 - shrink) * sampleMu + shrink * priorMean;
+        return { ...a, ret: shrunkMu };
+      });
+      return { weights: solveMaxSharpe(assets, corr, 0.03), assets };
+    };
 
     host.innerHTML = `
       <svg id="vsvg" class="plot low" role="img" aria-label="Portfolio weights jumping wildly on tiny return perturbations and stabilizing with shrinkage"></svg>
+      <p id="vmuInfo" class="mono small"></p>
       <div class="row" style="justify-content:space-between">
         <button class="btn" id="vshake">Shake Return Inputs (±1.5%)</button>
-        <div style="flex:1;min-width:200px">${sliderHTML('vsh', 'Shrinkage λ toward calm prior', 'teal', 0, 100, 5, 0, 'λ = 0%')}</div>
+        <div style="flex:1;min-width:200px">${sliderHTML('vsh', 'Shrinkage λ on μ toward prior', 'teal', 0, 100, 5, 0, 'λ = 0%')}</div>
       </div>`;
 
     const svg = host.querySelector('#vsvg');
     const plot = createPlot(svg, (W, H) => {
-      const weights = shaken.map((w, i) => (1 - shrink) * w + shrink * 0.25);
-      const sc = scales(W, H, [-0.5, 3.5], [0, 0.85]);
-      let out = gridY(sc, [0, 0.25, 0.5, 0.75], W, (v) => `${Math.round(v * 100)}%`);
+      const { weights } = getWeights();
+      const sc = scales(W, H, [-0.5, 3.5], [0, 1.0]);
+      let out = gridY(sc, [0, 0.25, 0.5, 0.75, 1.0], W, (v) => `${Math.round(v * 100)}%`);
       const bw = 46;
       weights.forEach((w, i) => {
         const cx = sc.x(i);
-        out += `<rect x="${cx - bw / 2}" y="${sc.y(w)}" width="${bw}" height="${sc.y(0) - sc.y(w)}" rx="2" fill="${w > 0.5 ? 'var(--coral)' : 'var(--gold)'}"/>`;
+        out += `<rect x="${cx - bw / 2}" y="${sc.y(w)}" width="${bw}" height="${sc.y(0) - sc.y(w)}" rx="2" fill="${w > 0.55 ? 'var(--coral)' : 'var(--gold)'}"/>`;
         out += `<text x="${cx}" y="${H - 10}" text-anchor="middle">${names[i]}</text>`;
         out += `<text x="${cx}" y="${sc.y(w) - 6}" text-anchor="middle" fill="var(--ink)">${Math.round(w * 100)}%</text>`;
       });
@@ -913,13 +1072,17 @@ export const VIZ_3 = {
     });
 
     const sync = () => {
+      const { assets } = getWeights();
       host.querySelector('#vsho').textContent = `λ = ${Math.round(shrink * 100)}%`;
+      host.querySelector('#vmuInfo').textContent =
+        'Active μ inputs: ' + assets.map((a, i) => `${names[i]} ${(a.ret * 100).toFixed(1)}%`).join(' · ');
       plot.draw();
     };
 
     host.querySelector('#vshake').onclick = () => {
-      shaken = presets[shakeCount % presets.length];
-      shakeCount++;
+      const r = rng(seed);
+      seed += 31;
+      noise = baseAssets.map(() => (r() * 2 - 1) * 0.015);
       pop(3);
       sync();
       onExplore();
@@ -929,44 +1092,88 @@ export const VIZ_3 = {
     return () => plot.destroy();
   },
 
-  // 9.7 Risk Parity and Black-Litterman: Capital vs Risk Contribution
+  // 9.7 Risk Parity and Black-Litterman: exact Risk Contribution + Black-Litterman view blend
   '9.7': (host, onExplore) => {
+    const assets = [
+      { ret: 0.09, vol: 0.16 },
+      { ret: 0.04, vol: 0.06 },
+    ];
+    const corr = [
+      [1.0, 0.0],
+      [0.0, 1.0],
+    ];
+    const cov = buildCovMatrix(assets, corr);
+    const invVol = assets.map((a) => 1 / a.vol);
+    const rpW = invVol.map((v) => v / (invVol[0] + invVol[1])); // Exact ERC for 2 assets
+
     let mode = 'classic';
-    const data = {
-      classic: { cap: [60, 40], risk: [89, 11], note: '<b>60/40 Classic:</b> looks balanced in dollars, yet Equities generate <b>89%</b> of total portfolio risk!' },
-      rp: { cap: [27, 73], risk: [50, 50], note: '<b>Risk Parity:</b> shifts capital toward lower-volatility Bonds so both asset classes contribute an exact <b>50% / 50%</b> share of risk.' },
+    let conviction = 0.5; // Black-Litterman view confidence (0 = pure market prior 60/40, 1 = high conviction +3% Eq view)
+
+    const getState = () => {
+      if (mode === 'classic') {
+        const w = [0.6, 0.4];
+        const rc = riskContributions(w, cov);
+        return {
+          w,
+          rc,
+          note: `<b>60/40 Classic (σ_Eq=16%, σ_Bd=6%, ρ=0):</b> looks balanced in dollars, yet Equities drive <b>${Math.round(rc[0] * 100)}%</b> of total portfolio variance!`,
+        };
+      }
+      if (mode === 'rp') {
+        const rc = riskContributions(rpW, cov);
+        return {
+          w: rpW,
+          rc,
+          note: `<b>Risk Parity (${Math.round(rpW[0] * 100)}/${Math.round(rpW[1] * 100)}):</b> allocates more capital to Bonds so both asset classes contribute an exact <b>${Math.round(rc[0] * 100)}% / ${Math.round(rc[1] * 100)}%</b> share of risk.`,
+        };
+      }
+      // Black-Litterman: smoothly blend equilibrium market prior (60/40) with bullish Equity view (+3%/yr)
+      const eqTilt = 0.6 + conviction * 0.25;
+      const w = [eqTilt, 1 - eqTilt];
+      const rc = riskContributions(w, cov);
+      return {
+        w,
+        rc,
+        note: `<b>Black–Litterman (Conviction ${Math.round(conviction * 100)}%):</b> starts from the calm 60/40 equilibrium prior and tilts Equities to <b>${Math.round(w[0] * 100)}%</b> without Markowitz corner blow-ups.`,
+      };
     };
 
     host.innerHTML = `
       <div class="seg" role="group" aria-label="Allocation method">
         <button data-m="classic" aria-pressed="true">60/40 Dollar Split</button>
         <button data-m="rp">Risk Parity (50/50 Risk)</button>
+        <button data-m="bl">Black–Litterman View</button>
       </div>
       <svg id="vsvg" class="plot low" role="img" aria-label="Side-by-side comparison of capital weights vs risk contribution"></svg>
+      <div id="blCtrl" hidden>${sliderHTML('vconv', 'Conviction in bullish Equity view', 'gold', 0, 100, 5, 50, '50%')}</div>
       <p id="vnote" class="verdict"></p>`;
 
     const svg = host.querySelector('#vsvg');
     const plot = createPlot(svg, (W, H) => {
-      const d = data[mode];
+      const { w, rc } = getState();
+      const cap = [Math.round(w[0] * 100), Math.round(w[1] * 100)];
+      const risk = [Math.round(rc[0] * 100), Math.round(rc[1] * 100)];
       const sc = scales(W, H, [-0.6, 1.6], [0, 108]);
       let out = gridY(sc, [0, 25, 50, 75, 100], W, (v) => `${v}%`);
       const bw = 74;
       [
-        [0, d.cap, 'Dollar Weights'],
-        [1, d.risk, 'Risk Contribution'],
+        [0, cap, 'Dollar Weights'],
+        [1, risk, 'Risk Contribution'],
       ].forEach(([idx, [eq, bd], lbl]) => {
         const cx = sc.x(idx);
         out += `<rect x="${cx - bw / 2}" y="${sc.y(eq)}" width="${bw}" height="${sc.y(0) - sc.y(eq)}" fill="var(--coral)" opacity="0.88"/>`;
         out += `<rect x="${cx - bw / 2}" y="${sc.y(100)}" width="${bw}" height="${sc.y(eq) - sc.y(100)}" fill="var(--teal)" opacity="0.88"/>`;
-        out += `<text x="${cx}" y="${sc.y(eq / 2) + 4}" text-anchor="middle" fill="#141416" font-weight="700">Eq ${eq}%</text>`;
-        out += `<text x="${cx}" y="${sc.y(eq + bd / 2) + 4}" text-anchor="middle" fill="#141416" font-weight="700">Bd ${bd}%</text>`;
+        if (eq >= 12) out += `<text x="${cx}" y="${sc.y(eq / 2) + 4}" text-anchor="middle" fill="#141416" font-weight="700">Eq ${eq}%</text>`;
+        if (bd >= 12) out += `<text x="${cx}" y="${sc.y(eq + bd / 2) + 4}" text-anchor="middle" fill="#141416" font-weight="700">Bd ${bd}%</text>`;
         out += `<text x="${cx}" y="${H - 10}" text-anchor="middle">${lbl}</text>`;
       });
       return out + axes(sc, W, H);
     });
 
     const sync = () => {
-      host.querySelector('#vnote').innerHTML = data[mode].note;
+      host.querySelector('#blCtrl').hidden = mode !== 'bl';
+      host.querySelector('#vconvo').textContent = `${Math.round(conviction * 100)}%`;
+      host.querySelector('#vnote').innerHTML = getState().note;
       plot.draw();
     };
 
@@ -979,6 +1186,7 @@ export const VIZ_3 = {
         onExplore();
       };
     });
+    host.querySelector('#vconv').oninput = (e) => { conviction = +e.target.value / 100; sync(); onExplore(); };
     sync();
     return () => plot.destroy();
   },

@@ -23,14 +23,14 @@ export const CONTENT_2 = {
     quiz: [
       {
         q: 'If you draw two different samples of n = 15 days from the exact same population, their sample means x̄ will:',
-        opts: ['Always equal the exact population mean μ', 'Differ from each other and from μ due to sampling error', 'Always be positive'],
-        ans: 1,
+        opts: ['Differ from each other and from μ due to sampling error', 'Always equal the exact population mean μ', 'Always be positive'],
+        ans: 0,
         why: 'Finite samples contain random fluctuations around the true population mean.',
       },
       {
         q: 'Which notation represents a hidden population parameter rather than a sample estimate?',
-        opts: ['μ (mu)', 'x̄ (x-bar)', 's'],
-        ans: 0,
+        opts: ['s', 'x̄ (x-bar)', 'μ (mu)'],
+        ans: 2,
         why: 'Greek letters (μ, σ) denote population parameters; x̄ and s denote sample statistics.',
       },
     ],
@@ -64,8 +64,8 @@ export const CONTENT_2 = {
       },
       {
         q: 'The Law of Large Numbers applies to:',
-        opts: ['The running average x̄ₙ as n grows large', 'Guaranteeing the next single outcome cancels previous ones', 'Distributions without a finite mean'],
-        ans: 0,
+        opts: ['Distributions without a finite mean', 'Guaranteeing the next single outcome cancels previous ones', 'The running average x̄ₙ as n grows large'],
+        ans: 2,
         why: 'LLN describes how averages stabilize over many draws; individual draws remain independent.',
       },
     ],
@@ -93,8 +93,8 @@ export const CONTENT_2 = {
     quiz: [
       {
         q: 'You repeatedly average n = 25 independent draws from a heavily right-skewed distribution. What shape will the histogram of those averages have?',
-        opts: ['Uniform and flat', 'Nearly symmetric and bell-shaped (Normal)', 'Identical to the skewed parent'],
-        ans: 1,
+        opts: ['Nearly symmetric and bell-shaped (Normal)', 'Uniform and flat', 'Identical to the skewed parent'],
+        ans: 0,
         why: 'By the Central Limit Theorem, sums and averages of independent finite-variance draws converge to Normal.',
       },
       {
@@ -134,8 +134,8 @@ export const CONTENT_2 = {
       },
       {
         q: 'In 100 independent studies each building a 95% confidence interval for true μ, roughly how many intervals will miss μ?',
-        opts: ['0', 'About 5', 'About 50'],
-        ans: 1,
+        opts: ['0', 'About 50', 'About 5'],
+        ans: 2,
         why: 'A 95% CI procedure captures true μ 95% of the time and misses roughly 5% of the time.',
       },
     ],
@@ -163,14 +163,14 @@ export const CONTENT_2 = {
     quiz: [
       {
         q: 'An asset has annual volatility σ = 20%. With T = 4 years of history, what is the standard error of its estimated annual mean return?',
-        opts: ['10% per year', '1% per year', '0.2% per year'],
-        ans: 0,
+        opts: ['1% per year', '10% per year', '0.2% per year'],
+        ans: 1,
         why: 'SE = σ / √T = 20% / √4 = 20% / 2 = 10% per year — giving a huge ±19.6% 95% confidence band!',
       },
       {
         q: 'Which improves your estimate of an asset’s true expected annual return μ?',
-        opts: ['Switching from daily to 1-second price ticks over the same 2 years', 'Collecting more calendar years T of data', 'Multiplying all returns by 100'],
-        ans: 1,
+        opts: ['Switching from daily to 1-second price ticks over the same 2 years', 'Multiplying all returns by 100', 'Collecting more calendar years T of data'],
+        ans: 2,
         why: 'Higher sampling frequency cancels out in the telescopic sum of returns; only longer calendar horizon T shrinks SE(μ̂).',
       },
     ],
@@ -198,14 +198,14 @@ export const CONTENT_2 = {
     quiz: [
       {
         q: 'If most points lie in the top-left (x < x̄, y > ȳ) and bottom-right (x > x̄, y < ȳ) quadrants, what is the sign of Cov(X, Y)?',
-        opts: ['Positive', 'Negative', 'Exactly zero'],
-        ans: 1,
+        opts: ['Negative', 'Positive', 'Exactly zero'],
+        ans: 0,
         why: 'Opposite-sign deviations multiply to negative products, producing negative covariance.',
       },
       {
         q: 'Why is raw covariance hard to compare across two different asset pairs?',
-        opts: ['Because it is scale-dependent and depends on each asset’s volatility', 'Because covariance is always between 0 and 1', 'Because it ignores negative returns'],
-        ans: 0,
+        opts: ['Because covariance is always between 0 and 1', 'Because it is scale-dependent and depends on each asset’s volatility', 'Because it ignores negative returns'],
+        ans: 1,
         why: 'Doubling the scale of X doubles Cov(X, Y) even though the strength of the link didn’t change.',
       },
     ],
@@ -218,7 +218,7 @@ export const CONTENT_2 = {
       'Correlation is the single most important number in diversification: the lower ρ is between two holdings, the more their random swings cancel out inside a portfolio.',
     ],
     vizTitle: 'Explore correlation from −1 to +1 (and test your eye)',
-    vizLead: 'Slide ρ to see how tightly a 60-day return cloud hugs a line, or click “Mystery ρ” to test your intuition by guessing the hidden correlation.',
+    vizLead: 'Slide ρ to see how tightly a 65-day return cloud hugs a line, or switch to “Mystery ρ Game” to test your intuition and build a streak.',
     formula: 'ρ(X, Y) = Cov(X, Y) / (σₓ · σᵧ)    ∈ [−1, +1]',
     terms: [
       ['ρ = +1', 'Perfect positive linear lockstep — zero diversification benefit'],
@@ -253,7 +253,7 @@ export const CONTENT_2 = {
       'Conversely, a completely random noise cloud with zero true relationship can suddenly display <b>ρ = +0.85</b> if a single extreme outlier sits far in the upper-right corner.',
     ],
     vizTitle: 'Break correlation with curves and single outliers',
-    vizLead: 'Switch between an Outlier Trap, a Perfect Parabola (ρ ≈ 0!), and Regime Clusters. In Outlier mode, drag the single leverage point and watch ρ swing wildly.',
+    vizLead: 'Switch between an Outlier Trap and a Perfect Parabola (ρ = 0!). In Outlier mode, slide the single leverage point and watch ρ swing wildly.',
     formula: 'ρ = 0  ⇏  Independence    and    |ρ| ≈ 1  ⇏  Linear causation',
     terms: [
       ['Non-linear link', 'Strong curved relationships (like option payoffs) can have ρ = 0'],
@@ -274,8 +274,8 @@ export const CONTENT_2 = {
       },
       {
         q: 'How can a single extreme data point distort Pearson correlation?',
-        opts: ['It cannot affect ρ because correlation is bounded by ±1', 'It can pull ρ from near 0 all the way above 0.8 (or flip its sign)', 'It always forces ρ to 0'],
-        ans: 1,
+        opts: ['It cannot affect ρ because correlation is bounded by ±1', 'It always forces ρ to 0', 'It can pull ρ from near 0 all the way above 0.8 (or flip its sign)'],
+        ans: 2,
         why: 'Because correlation uses squared deviations and cross-products, one far-out point dominates the sums.',
       },
     ],
@@ -303,8 +303,8 @@ export const CONTENT_2 = {
     quiz: [
       {
         q: 'What exact quantity does Ordinary Least Squares (OLS) regression minimize?',
-        opts: ['The sum of raw residuals Σ(yᵢ − ŷᵢ)', 'The sum of squared vertical residuals Σ(yᵢ − ŷᵢ)²', 'The slope β'],
-        ans: 1,
+        opts: ['The sum of squared vertical residuals Σ(yᵢ − ŷᵢ)²', 'The sum of raw residuals Σ(yᵢ − ŷᵢ)', 'The slope β'],
+        ans: 0,
         why: 'OLS finds the unique α and β that minimize total squared vertical error.',
       },
       {
@@ -338,14 +338,14 @@ export const CONTENT_2 = {
     quiz: [
       {
         q: 'What sits along the main diagonal (row i = column i) of a covariance matrix Σ?',
-        opts: ['Zeros', 'Each asset’s variance σᵢ²', 'Each asset’s expected return μᵢ'],
-        ans: 1,
+        opts: ['Each asset’s variance σᵢ²', 'Zeros', 'Each asset’s expected return μᵢ'],
+        ans: 0,
         why: 'Cov(Rᵢ, Rᵢ) = Var(Rᵢ) = σᵢ².',
       },
       {
         q: 'Why is every covariance matrix symmetric (Σᵢⱼ = Σⱼᵢ)?',
-        opts: ['Because Cov(A, B) is always identical to Cov(B, A)', 'Because all stocks have equal volatility', 'Because correlations are always positive'],
-        ans: 0,
+        opts: ['Because correlations are always positive', 'Because all stocks have equal volatility', 'Because Cov(A, B) is always identical to Cov(B, A)'],
+        ans: 2,
         why: 'Multiplication in (x − x̄)(y − ȳ) is commutative, so order doesn’t matter.',
       },
     ],
@@ -373,14 +373,14 @@ export const CONTENT_2 = {
     quiz: [
       {
         q: 'Why do quantitative analysts model returns instead of raw price levels?',
-        opts: ['Returns are scale-free and much closer to stationary over time', 'Prices are never positive', 'Returns are always larger numbers'],
-        ans: 0,
+        opts: ['Prices are never positive', 'Returns are scale-free and much closer to stationary over time', 'Returns are always larger numbers'],
+        ans: 1,
         why: 'Percentage returns normalize dollar scale and remove trending non-stationarity.',
       },
       {
         q: 'If a stock closes at $80 yesterday and $84 today, what is its simple daily return?',
-        opts: ['+4.0%', '+5.0%', '+4.8%'],
-        ans: 1,
+        opts: ['+4.0%', '+4.8%', '+5.0%'],
+        ans: 2,
         why: '(84 − 80) / 80 = 4 / 80 = +0.05 = +5.0%.',
       },
     ],
@@ -408,14 +408,14 @@ export const CONTENT_2 = {
     quiz: [
       {
         q: 'Your portfolio gains +40% in Year 1 and loses −40% in Year 2. Where does a $100 investment end?',
-        opts: ['$100 (break-even)', '$84 (−16% total)', '$96 (−4% total)'],
-        ans: 1,
+        opts: ['$84 (−16% total)', '$100 (break-even)', '$96 (−4% total)'],
+        ans: 0,
         why: '$100 × 1.40 × 0.60 = $84. In general, (1 + r)(1 − r) = 1 − r² = 1 − 0.16 = 0.84.',
       },
       {
         q: 'What is the key algebraic advantage of log returns over simple returns across time?',
-        opts: ['Log returns add linearly across multiple time periods', 'Log returns are always positive', 'Log returns never need prices'],
-        ans: 0,
+        opts: ['Log returns are always positive', 'Log returns add linearly across multiple time periods', 'Log returns never need prices'],
+        ans: 1,
         why: 'ln(P₂/P₀) = ln(P₁/P₀) + ln(P₂/P₁), making multi-period math additive.',
       },
     ],
@@ -449,8 +449,8 @@ export const CONTENT_2 = {
       },
       {
         q: 'Because drag equals ½σ², how does volatility drag change when volatility doubles?',
-        opts: ['It doubles (2×)', 'It quadruples (4×)', 'It stays constant'],
-        ans: 1,
+        opts: ['It doubles (2×)', 'It stays constant', 'It quadruples (4×)'],
+        ans: 2,
         why: 'Variance σ² scales with the square of volatility.',
       },
     ],
@@ -478,14 +478,14 @@ export const CONTENT_2 = {
     quiz: [
       {
         q: 'A stock has a daily return standard deviation of 1.5%. Roughly what is its annualized volatility (using √252 ≈ 16)?',
-        opts: ['About 24%', 'About 378%', 'About 1.5%'],
-        ans: 0,
+        opts: ['About 378%', 'About 24%', 'About 1.5%'],
+        ans: 1,
         why: 'σ_annual ≈ 1.5% × 15.87 ≈ 23.8% (about 24%).',
       },
       {
         q: 'Why does standard deviation scale by √T instead of T for independent returns?',
-        opts: ['Because variance scales linearly with T, and σ is the square root of variance', 'Because markets are only open half the year', 'Because returns shrink over time'],
-        ans: 0,
+        opts: ['Because returns shrink over time', 'Because markets are only open half the year', 'Because variance scales linearly with T, and σ is the square root of variance'],
+        ans: 2,
         why: 'Var(sum of T independent days) = T · σ²_daily, so taking the square root gives √T · σ_daily.',
       },
     ],
@@ -498,7 +498,7 @@ export const CONTENT_2 = {
       '<b>1) Fat tails</b> (frequent 4σ+ shocks), <b>2) Volatility clustering</b> (wild days clump together in storms, calm days clump in quiet stretches), and <b>3) Leverage asymmetry</b> (volatility jumps much harder after drops than after rallies).',
     ],
     vizTitle: 'Real Market vs. Textbook Normal — spot the difference',
-    vizLead: 'Compare two 200-day return series with identical mean and overall standard deviation. Inspect the clustered storms and extreme spikes, then test yourself.',
+    vizLead: 'Compare two 160-day simulated return series with nearly identical overall volatility. Inspect the clustered storms and extreme spikes, then test yourself.',
     formula: 'Real Returns  ≠  i.i.d. Normal(μ, σ²)    [Fat Tails + Clustering + Asymmetry]',
     terms: [
       ['i.i.d. Normal', 'Constant volatility, evenly scattered noise, rare extremes'],
@@ -513,14 +513,14 @@ export const CONTENT_2 = {
     quiz: [
       {
         q: 'What does “volatility clustering” mean in real financial markets?',
-        opts: ['Every Monday has higher volatility than Friday', 'Turbulent high-volatility days tend to bunch together in storms, and calm days bunch together', 'All stocks have the same volatility'],
-        ans: 1,
+        opts: ['Turbulent high-volatility days tend to bunch together in storms, and calm days bunch together', 'Every Monday has higher volatility than Friday', 'All stocks have the same volatility'],
+        ans: 0,
         why: 'Mandelbrot observed in 1963: “large changes tend to be followed by large changes, and small changes by small changes.”',
       },
       {
         q: 'Which visual cue immediately gives away a synthetic i.i.d. Normal return series compared to a real stock index?',
-        opts: ['Uniformly even jitter with no storm clusters and almost no spikes past ±3σ', 'A positive average return', 'More than 100 trading days'],
-        ans: 0,
+        opts: ['A positive average return', 'Uniformly even jitter with no storm clusters and almost no spikes past ±3σ', 'More than 100 trading days'],
+        ans: 1,
         why: 'Real markets alternate between quiet spells and clustered bursts with sharp 4σ+ outliers.',
       },
     ],

@@ -1,6 +1,6 @@
 // Interactive visualizations for Modules 4, 5, and 6 (15 bespoke concept widgets).
 import { pdf, clamp, pct, signed } from '../math.js';
-import { createPlot, scales, gridX, gridY, axes, polyline, areaPath, rng, randnSeeded, sliderHTML } from './svg.js';
+import { createPlot, scales, gridX, gridY, axes, axisLabels, polyline, areaPath, rng, randnSeeded, sliderHTML } from './svg.js';
 import { pop } from '../fx.js';
 
 export const VIZ_2 = {
@@ -367,29 +367,39 @@ export const VIZ_2 = {
 
     const svg = host.querySelector('#vsvg');
     const getPts = () => base.map(([u, v]) => [u * 1.4, (rho * u + Math.sqrt(Math.max(0, 1 - rho * rho)) * v) * 1.4]);
+    const getMeans = (pts) => [
+      pts.reduce((a, p) => a + p[0], 0) / pts.length,
+      pts.reduce((a, p) => a + p[1], 0) / pts.length,
+    ];
 
     const plot = createPlot(svg, (W, H) => {
       const pts = getPts();
+      const [mx, my] = getMeans(pts);
       const sc = scales(W, H, [-4, 4], [-4, 4]);
-      const cx = sc.x(0);
-      const cy = sc.y(0);
-      let out = axes(sc, W, H, { zeroX: true, zeroY: true });
+      const cx = sc.x(mx);
+      const cy = sc.y(my);
+      let out = axes(sc, W, H);
+      out += `<line x1="${sc.pad.l}" x2="${W - sc.pad.r}" y1="${cy.toFixed(1)}" y2="${cy.toFixed(1)}" stroke="var(--gold)" stroke-width="1.3" stroke-dasharray="4 4"/>`;
+      out += `<line x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="${sc.pad.t}" y2="${H - sc.pad.b}" stroke="var(--gold)" stroke-width="1.3" stroke-dasharray="4 4"/>`;
 
       pts.forEach(([x, y]) => {
         const px = sc.x(x);
         const py = sc.y(y);
-        const pos = x * y >= 0;
+        const pos = (x - mx) * (y - my) >= 0;
         const col = pos ? 'var(--teal)' : 'var(--coral)';
         out += `<rect x="${Math.min(cx, px).toFixed(1)}" y="${Math.min(cy, py).toFixed(1)}" width="${Math.abs(px - cx).toFixed(1)}" height="${Math.abs(py - cy).toFixed(1)}" fill="${col}" opacity="0.11" stroke="${col}" stroke-opacity="0.3"/>`;
         out += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5" fill="${col}"/>`;
       });
-      return out;
+      out += `<text x="${cx + 6}" y="${sc.pad.t + 12}" fill="var(--gold)">x̄</text>`;
+      out += `<text x="${W - sc.pad.r - 4}" y="${cy - 6}" text-anchor="end" fill="var(--gold)">ȳ</text>`;
+      return out + axisLabels(W, H, sc, 'Asset X Return', 'Asset Y Return');
     });
 
     const sync = () => {
       const pts = getPts();
-      const cov = pts.reduce((a, [x, y]) => a + x * y, 0) / (pts.length - 1);
-      const pos = pts.filter(([x, y]) => x * y >= 0).length;
+      const [mx, my] = getMeans(pts);
+      const cov = pts.reduce((a, [x, y]) => a + (x - mx) * (y - my), 0) / (pts.length - 1);
+      const pos = pts.filter(([x, y]) => (x - mx) * (y - my) >= 0).length;
       host.querySelector('#vrhoo').textContent = signed(rho, 2);
       host.querySelector('#mCov').textContent = signed(cov, 2);
       host.querySelector('#mPos').textContent = String(pos);
@@ -404,40 +414,122 @@ export const VIZ_2 = {
 
   // 5.2 Correlation: interactive ρ explorer + mystery guess mode
   '5.2': (host, onExplore) => {
-    const r = rng(502);
-    const base = Array.from({ length: 65 }, () => [randnSeeded(r), randnSeeded(r)]);
+    let seed = 502;
+    const makeBase = () => {
+      const r = rng(seed);
+      return Array.from({ length: 65 }, () => [randnSeeded(r), randnSeeded(r)]);
+    };
+    let base = makeBase();
     let rho = 0.65;
+    let mystery = false;
+    let secretRho = 0.65;
+    let guess = 0;
+    let streak = 0;
+
+    const sampleCorr = (pts) => {
+      const n = pts.length;
+      const mx = pts.reduce((a, p) => a + p[0], 0) / n;
+      const my = pts.reduce((a, p) => a + p[1], 0) / n;
+      let num = 0, dx = 0, dy = 0;
+      pts.forEach(([x, y]) => { num += (x - mx) * (y - my); dx += (x - mx) ** 2; dy += (y - my) ** 2; });
+      return num / Math.sqrt(Math.max(1e-9, dx * dy));
+    };
+
+    const getPts = (targetRho) => base.map(([u, v]) => [u, targetRho * u + Math.sqrt(Math.max(0, 1 - targetRho * targetRho)) * v]);
 
     host.innerHTML = `
-      <svg id="vsvg" class="plot low" role="img" aria-label="Scatter plot demonstrating Pearson correlation from minus 1 to plus 1"></svg>
-      <div class="row">
-        <button class="chip" data-r="-0.9">ρ = −0.9</button>
-        <button class="chip" data-r="-0.4">ρ = −0.4</button>
-        <button class="chip" data-r="0">ρ = 0.0</button>
-        <button class="chip" data-r="0.5">ρ = +0.5</button>
-        <button class="chip" data-r="0.95">ρ = +0.95</button>
+      <div class="seg" role="group" aria-label="Correlation mode">
+        <button data-mode="explore" aria-pressed="true">Explore ρ</button>
+        <button data-mode="mystery">Mystery ρ Game</button>
       </div>
-      ${sliderHTML('vrho', 'Correlation ρ', 'teal', -1, 1, 0.05, rho, '+0.65')}`;
+      <svg id="vsvg" class="plot low" role="img" aria-label="Scatter plot demonstrating Pearson correlation from minus 1 to plus 1"></svg>
+      <div id="exploreWrap">
+        <div class="row" style="margin-bottom:10px">
+          <button class="chip" data-r="-0.9">ρ = −0.9</button>
+          <button class="chip" data-r="-0.4">ρ = −0.4</button>
+          <button class="chip" data-r="0">ρ = 0.0</button>
+          <button class="chip" data-r="0.5">ρ = +0.5</button>
+          <button class="chip" data-r="0.95">ρ = +0.95</button>
+        </div>
+        ${sliderHTML('vrho', 'Target correlation ρ', 'teal', -1, 1, 0.05, rho, '+0.65')}
+      </div>
+      <div id="mysteryWrap" hidden>
+        ${sliderHTML('vguess', 'Your guess for ρ', 'gold', -1, 1, 0.05, 0, '0.00')}
+        <div class="row" style="margin-top:8px;justify-content:space-between">
+          <button class="btn" id="vcheck">Check Guess</button>
+          <span id="mStreak" class="mono small">Streak: 0</span>
+        </div>
+      </div>
+      <p id="vnote" class="verdict"></p>`;
 
     const svg = host.querySelector('#vsvg');
     const plot = createPlot(svg, (W, H) => {
-      const pts = base.map(([u, v]) => [u, rho * u + Math.sqrt(Math.max(0, 1 - rho * rho)) * v]);
+      const activeRho = mystery ? secretRho : rho;
+      const pts = getPts(activeRho);
       const sc = scales(W, H, [-3.5, 3.5], [-3.5, 3.5]);
       let out = axes(sc, W, H, { zeroX: true, zeroY: true });
-      out += `<line x1="${sc.x(-3)}" y1="${sc.y(-3 * rho)}" x2="${sc.x(3)}" y2="${sc.y(3 * rho)}" stroke="var(--gold)" stroke-width="2" stroke-dasharray="4 4"/>`;
+      if (!mystery) {
+        out += `<line x1="${sc.x(-3)}" y1="${sc.y(-3 * activeRho)}" x2="${sc.x(3)}" y2="${sc.y(3 * activeRho)}" stroke="var(--gold)" stroke-width="2" stroke-dasharray="4 4"/>`;
+      }
       pts.forEach(([x, y]) => {
         out += `<circle cx="${sc.x(clamp(x, -3.4, 3.4)).toFixed(1)}" cy="${sc.y(clamp(y, -3.4, 3.4)).toFixed(1)}" r="4" fill="var(--violet)" opacity="0.82"/>`;
       });
-      return out;
+      return out + axisLabels(W, H, sc, 'Asset X', 'Asset Y');
     });
 
-    const sync = () => {
-      host.querySelector('#vrhoo').textContent = signed(rho, 2);
-      host.querySelector('#vrho').value = rho;
+    const newMystery = () => {
+      seed += 29;
+      base = makeBase();
+      const choices = [-0.9, -0.7, -0.45, -0.2, 0.0, 0.25, 0.5, 0.75, 0.9];
+      secretRho = choices[Math.floor(Math.random() * choices.length)];
+      guess = 0;
+      host.querySelector('#vguess').value = 0;
+      host.querySelector('#vguesso').textContent = '0.00';
+      host.querySelector('#vnote').textContent = 'Estimate the correlation ρ of this cloud (within ±0.15 keeps your streak alive).';
       plot.draw();
     };
 
+    const sync = () => {
+      host.querySelector('#exploreWrap').hidden = mystery;
+      host.querySelector('#mysteryWrap').hidden = !mystery;
+      if (!mystery) {
+        const pts = getPts(rho);
+        const emp = sampleCorr(pts);
+        host.querySelector('#vrhoo').textContent = `${signed(rho, 2)} (sample r = ${signed(emp, 2)})`;
+        host.querySelector('#vrho').value = rho;
+        host.querySelector('#vnote').innerHTML = `Target <b>ρ = ${signed(rho, 2)}</b> · Realized 65-point sample correlation <b>r = ${signed(emp, 2)}</b>.`;
+      }
+      plot.draw();
+    };
+
+    host.querySelectorAll('[data-mode]').forEach((b) => {
+      b.onclick = () => {
+        mystery = b.dataset.mode === 'mystery';
+        host.querySelectorAll('[data-mode]').forEach((o) => o.setAttribute('aria-pressed', o === b));
+        pop(4);
+        if (mystery) newMystery();
+        sync();
+        onExplore();
+      };
+    });
     host.querySelector('#vrho').oninput = (e) => { rho = +e.target.value; sync(); onExplore(); };
+    host.querySelector('#vguess').oninput = (e) => { guess = +e.target.value; host.querySelector('#vguesso').textContent = signed(guess, 2); };
+    host.querySelector('#vcheck').onclick = () => {
+      const actual = sampleCorr(getPts(secretRho));
+      const err = Math.abs(guess - actual);
+      if (err <= 0.16) {
+        streak++;
+        pop(6);
+        host.querySelector('#vnote').innerHTML = `<b>Nice eye!</b> True sample r = <b>${signed(actual, 2)}</b> (off by ${err.toFixed(2)}). <button class="chip" id="vnextm">Next cloud →</button>`;
+      } else {
+        streak = 0;
+        pop(2);
+        host.querySelector('#vnote').innerHTML = `<b>Close, streak reset.</b> True sample r = <b>${signed(actual, 2)}</b> vs your ${signed(guess, 2)}. <button class="chip" id="vnextm">Try another →</button>`;
+      }
+      host.querySelector('#mStreak').textContent = `Streak: ${streak}`;
+      host.querySelector('#vnextm').onclick = newMystery;
+      onExplore();
+    };
     host.querySelectorAll('[data-r]').forEach((b) => {
       b.onclick = () => { rho = +b.dataset.r; pop(4); sync(); onExplore(); };
     });
@@ -603,7 +695,7 @@ export const VIZ_2 = {
     host.innerHTML = `
       <div class="two" style="align-items:center">
         <div>
-          <p class="small" style="margin-bottom:8px">Click any cell to inspect the pair:</p>
+          <p class="small" style="margin-bottom:8px">Click any cell to inspect (<span class="t-teal">teal +</span> · <span class="t-coral">coral −</span> · <span class="t-gold">gold = 1</span>):</p>
           <div id="hmap" class="heat-table" style="grid-template-columns:56px repeat(5, 1fr)"></div>
         </div>
         <div>
@@ -916,10 +1008,10 @@ export const VIZ_2 = {
         </div>
       </div>
       <div class="row">
-        <button class="btn" data-pick="A">Series A is the Real Market</button>
-        <button class="btn line" data-pick="B">Series B is the Real Market</button>
+        <button class="btn" data-pick="A">Series A has real-market dynamics</button>
+        <button class="btn line" data-pick="B">Series B has real-market dynamics</button>
       </div>
-      <p id="vnote" class="verdict">Both series have almost identical overall volatility (~1.15%/day). Which one exhibits real-world volatility clustering and fat tails?</p>`;
+      <p id="vnote" class="verdict">Both simulated series have nearly identical overall volatility (~1.15%/day). Which one exhibits real-world volatility clustering and fat tails (vs. textbook i.i.d. Normal)?</p>`;
 
     const drawSeries = (svg, data, col) =>
       createPlot(svg, (W, H) => {
@@ -936,12 +1028,14 @@ export const VIZ_2 = {
 
     host.querySelectorAll('[data-pick]').forEach((b) => {
       b.onclick = () => {
+        if (revealed) return;
         const ok = b.dataset.pick === 'B';
         revealed = true;
+        host.querySelectorAll('[data-pick]').forEach((btn) => (btn.disabled = true));
         pop(ok ? 6 : 2);
         host.querySelector('#vnote').innerHTML = ok
-          ? '<b>Correct! Series B is the real-market behavior.</b> Notice the quiet calm spells broken by clustered volatility storms and pink 4σ–5σ outlier spikes. Series A is uniform i.i.d. Normal noise.'
-          : '<b>Actually, Series B is the real market.</b> Look closely: Series A has uniform constant jitter from start to finish (textbook i.i.d. Normal), whereas Series B clusters into calm stretches and sudden violent storms.';
+          ? '<b>Correct! Series B models real-market dynamics (GARCH clustering + fat tails).</b> Notice the quiet calm spells broken by clustered volatility storms and pink 4σ–5σ outlier spikes, whereas Series A is uniform i.i.d. Normal noise.'
+          : '<b>Actually, Series B models real-market dynamics.</b> Look closely: Series A has uniform constant jitter from start to finish (textbook i.i.d. Normal), whereas Series B clusters into calm stretches and sudden violent storms.';
         onExplore();
       };
     });

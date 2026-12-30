@@ -283,19 +283,30 @@ export const VIZ_1 = {
 
     const svg = host.querySelector('#vsvg');
     const plot = createPlot(svg, (W, H) => {
+      // Evaluate raw skew-t shape on wide grid, then standardize to exact mean = 0, sd = 1
+      const grid = Array.from({ length: 401 }, (_, i) => -10 + (20 * i) / 400);
+      const dg = 20 / 400;
+      const raw = grid.map(evalShape);
+      const area0 = raw.reduce((a, b) => a + b, 0) * dg;
+      const p0 = raw.map((v) => v / area0);
+      const mean0 = grid.reduce((a, x, i) => a + x * p0[i], 0) * dg;
+      const var0 = grid.reduce((a, x, i) => a + (x - mean0) ** 2 * p0[i], 0) * dg;
+      const sd0 = Math.sqrt(Math.max(1e-6, var0));
+
       const xs = Array.from({ length: 161 }, (_, i) => -5 + (10 * i) / 160);
-      const rawVals = xs.map(evalShape);
-      const dx = 10 / 160;
-      const area = rawVals.reduce((a, b) => a + b, 0) * dx;
-      const pts = xs.map((x, i) => [x, rawVals[i] / area]);
+      const pts = xs.map((z) => {
+        const u = mean0 + z * sd0;
+        return [z, (evalShape(u) / area0) * sd0];
+      });
       const normPts = xs.map((x) => [x, pdf(x, 0, 1)]);
 
-      const sc = scales(W, H, [-5, 5], [0, 0.52]);
+      const yMax = Math.max(0.52, ...pts.map((p) => p[1]) ) * 1.08;
+      const sc = scales(W, H, [-5, 5], [0, yMax]);
       let out = gridX(sc, [-4, -2, 0, 2, 4], H, (v) => `${signed(v, 0)}σ`);
       out += `<path d="${areaPath(pts, sc, 0)}" fill="var(--pink)" opacity="0.16"/>`;
       out += `<path d="${polyline(normPts, sc)}" class="ghostc"/>`;
       out += `<path d="${polyline(pts, sc)}" stroke="var(--pink)" stroke-width="3" fill="none"/>`;
-      out += `<text x="${sc.pad.l + 10}" y="${sc.pad.t + 12}" fill="var(--mute)">--- Normal (skew 0, kurt 0)</text>`;
+      out += `<text x="${sc.pad.l + 10}" y="${sc.pad.t + 12}" fill="var(--mute)">--- Normal (same μ=0, σ=1)</text>`;
       return out + axes(sc, W, H);
     });
 
@@ -903,14 +914,18 @@ export const VIZ_1 = {
       return c * (1 + (x * x) / df) ** (-(df + 1) / 2);
     };
 
-    // Numerical tail integral P(T <= -k)
+    // Accurate tail integral P(T <= -k) = integral_{k}^{inf} tPdf(x, df) dx via x = k + u/(1-u)
     const tTail = (k, df) => {
-      const steps = 160;
-      const upper = 28;
-      const h = (upper - k) / steps;
-      let sum = 0.5 * (tPdf(k, df) + tPdf(upper, df));
-      for (let i = 1; i < steps; i++) sum += tPdf(k + i * h, df);
-      return sum * h;
+      const steps = 200;
+      const du = 1 / steps;
+      let sum = 0;
+      for (let i = 0; i < steps; i++) {
+        const u = (i + 0.5) * du;
+        const om = 1 - u;
+        const x = k + u / om;
+        sum += tPdf(x, df) / (om * om);
+      }
+      return sum * du;
     };
 
     host.innerHTML = `

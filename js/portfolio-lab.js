@@ -1,7 +1,7 @@
 // Interactive Capstone: Portfolio Lab — Efficient Frontier & Crisis Stress Tester.
-import { portfolioStats, pct, signed, clamp } from './math.js';
+import { portfolioStats, solveMinVar, solveMaxSharpe, solveRiskParity, pct, signed, clamp } from './math.js';
 import { store } from './store.js';
-import { pop, reward, confetti, toast, css } from './fx.js';
+import { pop, reward, confetti, toast } from './fx.js';
 
 const RF = 0.03;
 
@@ -82,11 +82,14 @@ function mulberry32(seed) {
 function buildFrontierData() {
   const rand = mulberry32(42069);
   const cloud = [];
-  let minVar = { vol: Infinity, weights: null };
-  let maxSharpe = { sharpe: -Infinity, weights: null };
 
-  // Include pure assets, pair mixes, and 900 Dirichlet-like random portfolios.
-  const candidates = [];
+  // Exact analytical / numerical optima for Min Variance, Max Sharpe, and Equal Risk Contribution.
+  const minVarWeights = solveMinVar(ASSETS, CORR);
+  const maxSharpeWeights = solveMaxSharpe(ASSETS, CORR, RF);
+  const riskParityWeights = solveRiskParity(ASSETS, CORR);
+
+  // Include pure assets, exact optima, and 1200 Dirichlet-like random portfolios.
+  const candidates = [minVarWeights, maxSharpeWeights, riskParityWeights];
   for (let i = 0; i < ASSETS.length; i++) {
     const w = Array(ASSETS.length).fill(0);
     w[i] = 1;
@@ -99,11 +102,9 @@ function buildFrontierData() {
     candidates.push(raw.map((v) => v / sum));
   }
 
+  const minVar = portfolioStats(minVarWeights, ASSETS, CORR, RF);
   for (const w of candidates) {
-    const st = portfolioStats(w, ASSETS, CORR, RF);
-    cloud.push(st);
-    if (st.vol < minVar.vol) minVar = { ...st, weights: w };
-    if (st.sharpe > maxSharpe.sharpe) maxSharpe = { ...st, weights: w };
+    cloud.push(portfolioStats(w, ASSETS, CORR, RF));
   }
 
   // Extract upper efficient frontier envelope across volatility buckets.
@@ -117,20 +118,15 @@ function buildFrontierData() {
     }
   }
 
-  // Risk parity approximation (inverse volatility weights).
-  const invVol = ASSETS.map((a) => 1 / a.vol);
-  const invSum = invVol.reduce((a, b) => a + b, 0);
-  const riskParity = invVol.map((v) => v / invSum);
-
   return {
     cloud: cloud.slice(0, 750),
     frontier,
     presets: {
       classic: [0.6, 0.0, 0.4, 0.0, 0.0],
       equal: [0.2, 0.2, 0.2, 0.2, 0.2],
-      minvar: minVar.weights,
-      maxsharpe: maxSharpe.weights,
-      riskparity: riskParity,
+      minvar: minVarWeights,
+      maxsharpe: maxSharpeWeights,
+      riskparity: riskParityWeights,
     },
   };
 }
@@ -185,7 +181,7 @@ export function portfolioLab(main) {
                   </div>
                   <div class="asset-meta">Exp. return ${pct(a.ret, 1)} · Volatility ${pct(a.vol, 0)}</div>
                   <label class="sl ${a.cls}" style="--t:var(${a.color})" for="w-${i}">
-                    <span class="skip-link">${a.name} weight</span>
+                    <span class="sr-only">${a.name} weight</span>
                     <input type="range" id="w-${i}" min="0" max="100" step="1" value="${Math.round(weights[i] * 100)}">
                   </label>
                 </div>`
@@ -218,7 +214,7 @@ export function portfolioLab(main) {
                 <strong id="kpiSharpe" class="t-gold">—</strong>
               </div>
               <div class="kpi">
-                <span>95% Annual VaR</span>
+                <span>95% Annual VaR <small>(Normal)</small></span>
                 <strong id="kpiVar" class="t-pink">—</strong>
               </div>
             </div>
@@ -230,7 +226,7 @@ export function portfolioLab(main) {
         <div class="card card--lab">
           <div class="row" style="justify-content:space-between">
             <div>
-              <span class="eyebrow t-orange">Stress Test</span>
+              <span class="eyebrow t-orange">Stress Test · Illustrative Historical Regimes</span>
               <h2 style="margin-top:4px">Send your portfolio through a crisis</h2>
             </div>
           </div>
@@ -338,7 +334,7 @@ export function portfolioLab(main) {
     if (!W || !H) return;
 
     frontierSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    const pad = { l: 48, r: 22, t: 22, b: 36 };
+    const pad = { l: 54, r: 22, t: 22, b: 44 };
     const xMin = 0.04;
     const xMax = 0.27;
     const yMin = 0.025;
@@ -352,12 +348,16 @@ export function portfolioLab(main) {
     // Grid lines
     for (let v = 0.05; v <= 0.251; v += 0.05) {
       out += `<line x1="${x(v)}" x2="${x(v)}" y1="${pad.t}" y2="${H - pad.b}" class="grid"/>`;
-      out += `<text x="${x(v)}" y="${H - 12}" text-anchor="middle">${Math.round(v * 100)}%</text>`;
+      out += `<text x="${x(v)}" y="${H - 22}" text-anchor="middle">${Math.round(v * 100)}%</text>`;
     }
     for (let r = 0.04; r <= 0.141; r += 0.02) {
       out += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(r)}" y2="${y(r)}" class="grid"/>`;
       out += `<text x="${pad.l - 8}" y="${y(r) + 4}" text-anchor="end">${Math.round(r * 100)}%</text>`;
     }
+
+    // Axis titles
+    out += `<text x="${(pad.l + W - pad.r) / 2}" y="${H - 4}" text-anchor="middle" style="font-size:10.5px;fill:var(--mute)">Annualized Volatility (σ) →</text>`;
+    out += `<text x="13" y="${(pad.t + H - pad.b) / 2}" text-anchor="middle" transform="rotate(-90 13 ${(pad.t + H - pad.b) / 2})" style="font-size:10.5px;fill:var(--mute)">Expected Return (μ) →</text>`;
 
     // Axes
     out += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${H - pad.b}" y2="${H - pad.b}" class="axis"/>`;

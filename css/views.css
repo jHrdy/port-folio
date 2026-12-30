@@ -558,6 +558,235 @@
   color: var(--ink);
 }
 
+.def-blocks {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.def-block {
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-top: 3px solid var(--c, var(--gold));
+  border-radius: var(--r-md);
+  padding: 18px 20px;
+  display: grid;
+  gap: 12px;
+}
+
+.def-head {
+  display: grid;
+  gap: 4px;
+}
+
+.def-head h3 {
+  font-size: 19px;
+  color: var(--ink);
+}
+
+.def-body {
+  color: var(--mute);
+  line-height: 1.65;
+  margin: 0;
+}
+
+.def-body b,
+.def-body strong,
+.def-example b {
+  color: var(--ink);
+}
+
+.def-formula {
+  background: var(--bg-elev);
+  border: 1px solid var(--edge);
+  border-left: 3px solid var(--c, var(--gold));
+  border-radius: var(--r-sm);
+  padding: 16px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow-x: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.formula-eq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px 18px;
+}
+
+.formula-eq-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mute);
+}
+
+.def-formula math,
+.formula-eq math {
+  font-size: 1.32em;
+  font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", Georgia, serif;
+}
+
+.formula-eq-sub math {
+  font-size: 1.18em;
+  color: var(--ink);
+}
+
+.def-formula mfrac,
+.formula-eq mfrac {
+  padding: 0 2px;
+}
+
+.def-formula-note {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--mute);
+}
+
+.def-visual {
+  background: var(--bg-elev);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-sm);
+  padding: 14px 16px;
+}
+
+.def-visual svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.def-example {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.62;
+  color: var(--mute);
+  background: var(--card-alt);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-sm);
+  padding: 13px 16px;
+  display: grid;
+  gap: 8px;
+}
+
+.def-example-label {
+  font: 600 11px/1.2 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c, var(--gold));
+}
+
+.def-example p {
+  margin: 0;
+}
+
+.def-example b,
+.def-example strong {
+  color: var(--ink);
+}
+
+.def-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--mute);
+  border-top: 1px solid var(--edge);
+  padding-top: 10px;
+}
+
+.tech-note {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: var(--r-sm);
+  background: var(--bg-elev);
+  border: 1px solid var(--edge);
+  border-left: 3px solid var(--mute);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+
+.tech-note-body {
+  flex: 1 1 320px;
+  display: grid;
+  gap: 4px;
+}
+
+.tech-note-body p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--mute);
+}
+
+.tech-note-body b {
+  color: var(--ink);
+}
+
+.tech-jump {
+  flex: none;
+  white-space: nowrap;
+}
+
+.simple-summary {
+  margin-top: 20px;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-top: 3px solid var(--teal);
+  border-radius: var(--r-md);
+  padding: 20px 22px;
+  display: grid;
+  gap: 14px;
+  scroll-margin-top: 84px;
+}
+
+.simple-summary-use {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.simple-summary-use li {
+  background: var(--bg-elev);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-sm);
+  padding: 10px 14px 10px 32px;
+  position: relative;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--mute);
+}
+
+.simple-summary-use li::before {
+  content: "•";
+  position: absolute;
+  left: 14px;
+  top: 10px;
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.simple-summary-use li b {
+  color: var(--ink);
+}
+
 .formula-box {
   background: var(--card);
   border: 1px solid var(--edge);

@@ -40,6 +40,65 @@ export function renderRichLesson(main, x) {
         <div class="prose">
           ${data.intro.map((p) => `<p>${p}</p>`).join('')}
         </div>
+        ${
+          data.techNote
+            ? `<aside class="tech-note" aria-label="Technical depth note">
+                <div class="tech-note-body">
+                  <span class="eyebrow">${data.techNote.label}</span>
+                  <p>${data.techNote.text}</p>
+                </div>
+                <button type="button" class="ghost tech-jump" data-scroll-to="${data.techNote.targetId}">${data.techNote.jumpLabel}</button>
+              </aside>`
+            : ''
+        }
+        ${
+          data.blocks
+            ? `<div class="def-blocks">
+                ${data.blocks
+                  .map(
+                    (b) => `
+                  <article class="def-block">
+                    <div class="def-head">
+                      <span class="eyebrow">${b.label}</span>
+                      <h3>${b.title}</h3>
+                    </div>
+                    ${b.body.map((p) => `<p class="def-body">${p}</p>`).join('')}
+                    ${b.formula ? `<div class="def-formula mono">${b.formula}</div>` : ''}
+                    ${b.visual ? `<div class="def-visual">${b.visual}</div>` : ''}
+                    ${
+                      b.example
+                        ? `<div class="def-example">
+                            <span class="def-example-label">Worked Example</span>
+                            ${Array.isArray(b.example) ? b.example.map((p) => `<p>${p}</p>`).join('') : `<p>${b.example}</p>`}
+                          </div>`
+                        : ''
+                    }
+                    ${b.note ? `<p class="def-note">${b.note}</p>` : ''}
+                  </article>`
+                  )
+                  .join('')}
+              </div>`
+            : ''
+        }
+        ${
+          data.simpleSummary
+            ? `<article class="simple-summary" id="${data.simpleSummary.id || 'simple-summary'}">
+                <div class="def-head">
+                  <span class="eyebrow">${data.simpleSummary.label}</span>
+                  <h3>${data.simpleSummary.title}</h3>
+                </div>
+                ${data.simpleSummary.body.map((p) => `<p class="def-body">${p}</p>`).join('')}
+                ${data.simpleSummary.visual ? `<div class="def-visual">${data.simpleSummary.visual}</div>` : ''}
+                ${
+                  data.simpleSummary.use
+                    ? `<ul class="simple-summary-use">
+                        ${data.simpleSummary.use.map((item) => `<li>${item}</li>`).join('')}
+                      </ul>`
+                    : ''
+                }
+              </article>`
+            : ''
+        }
       </section>
 
       <section>
@@ -56,6 +115,15 @@ export function renderRichLesson(main, x) {
           <dl class="formula-terms">
             ${data.terms.map(([sym, desc]) => `<div><dt class="mono">${sym}</dt><dd>${desc}</dd></div>`).join('')}
           </dl>
+          ${
+            data.formulaExample
+              ? `<div class="def-example">
+                  <span class="def-example-label">${data.formulaExample.label || 'Worked Example'}</span>
+                  ${data.formulaExample.steps.map((p) => `<p>${p}</p>`).join('')}
+                  ${data.formulaExample.visual ? `<div class="def-visual">${data.formulaExample.visual}</div>` : ''}
+                </div>`
+              : ''
+          }
         </div>
       </section>
 
@@ -92,6 +160,13 @@ export function renderRichLesson(main, x) {
 
   const $ = (sel) => main.querySelector(sel);
   const cleanups = [];
+
+  main.querySelectorAll('[data-scroll-to]').forEach((btn) => {
+    btn.onclick = () => {
+      const target = main.querySelector(`#${btn.dataset.scrollTo}`);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+  });
 
   const updateDoneBadge = () => {
     const pill = $('#donePill');

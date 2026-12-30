@@ -1,6 +1,6 @@
 // Interactive visualizations for Modules 1, 2, and 3 (15 bespoke concept widgets).
 import { pdf, cdf, clamp, pct, signed } from '../math.js';
-import { createPlot, scales, gridX, gridY, axes, polyline, areaPath, rng, randnSeeded, sliderHTML } from './svg.js';
+import { createPlot, scales, gridX, gridY, axes, axisLabels, polyline, areaPath, rng, randnSeeded, sliderHTML } from './svg.js';
 import { pop } from '../fx.js';
 
 export const VIZ_1 = {
@@ -328,140 +328,387 @@ export const VIZ_1 = {
     return () => plot.destroy();
   },
 
-  // 2.1 What Is Probability?: long-run frequency convergence simulator
+  // 2.1 What Is Probability?: loaded die illustrating P(A) = μ(A) / μ(Ω)
   '2.1': (host, onExplore) => {
-    let trueP = 0.55;
-    let history = [];
-    let hits = 0;
+    const EVENTS = {
+      lt3: { label: 'Roll < 3  {1, 2}', faces: [1, 2], setText: '{1, 2}' },
+      even: { label: 'Even  {2, 4, 6}', faces: [2, 4, 6], setText: '{2, 4, 6}' },
+      ge5: { label: 'Roll ≥ 5  {5, 6}', faces: [5, 6], setText: '{5, 6}' },
+    };
+    let eventKey = 'lt3';
+    let bias = 0; // -1.0 (heavily favors low faces 1-2) to +1.0 (favors high faces 5-6)
 
-    const addTrials = (n) => {
-      for (let i = 0; i < n; i++) {
-        if (Math.random() < trueP) hits++;
-        const total = history.length + 1;
-        history.push(hits / total);
-      }
+    const getWeights = () => {
+      const k = bias * 1.1; // exponential tilt per face distance from 3.5
+      const raw = [1, 2, 3, 4, 5, 6].map((f) => Math.exp(k * (f - 3.5)));
+      const sum = raw.reduce((a, b) => a + b, 0);
+      return raw.map((w) => w / sum);
     };
 
     host.innerHTML = `
-      <svg id="vsvg" class="plot low" role="img" aria-label="Running empirical frequency converging to true probability"></svg>
+      <div class="seg" role="group" aria-label="Choose event A">
+        <button data-ev="lt3" aria-pressed="true">${EVENTS.lt3.label}</button>
+        <button data-ev="even">${EVENTS.even.label}</button>
+        <button data-ev="ge5">${EVENTS.ge5.label}</button>
+      </div>
+      <svg id="vsvg" class="plot low" role="img" aria-label="Bar chart showing the probability measure assigned to each face of a six-sided die"></svg>
       <div class="viz-metrics">
-        <div class="viz-metric"><span>Trials (n)</span><strong id="mN">0</strong></div>
-        <div class="viz-metric"><span>Observed frequency</span><strong id="mObs" class="t-gold">—</strong></div>
-        <div class="viz-metric"><span>True probability p</span><strong id="mTrue" class="t-teal">55%</strong></div>
+        <div class="viz-metric"><span>Measure μ(A)</span><strong id="mMuA" class="t-gold">—</strong></div>
+        <div class="viz-metric"><span>Whole space μ(Ω)</span><strong class="t-teal">1.000</strong></div>
+        <div class="viz-metric"><span>P(A) = <math display="inline"><mfrac><mrow><mi>μ</mi><mo>(</mo><mi>A</mi><mo>)</mo></mrow><mrow><mi>μ</mi><mo>(</mo><mi>Ω</mi><mo>)</mo></mrow></mfrac></math></span><strong id="mProb" class="t-gold">—</strong></div>
       </div>
-      <div class="row">
-        <button class="chip" data-add="10">+10 flips</button>
-        <button class="chip" data-add="100">+100 flips</button>
-        <button class="btn" data-add="1000">+1,000 flips</button>
-        <button class="ghost" id="vreset">Reset</button>
-      </div>
-      ${sliderHTML('vp', 'True probability p', 'teal', 15, 85, 5, 55, '55%')}`;
+      ${sliderHTML('vbias', 'Die bias (low faces 1–2  ←  fair  →  high faces 5–6)', 'gold', -100, 100, 5, 0, 'Fair (0)')}
+      <div class="row" style="justify-content:space-between">
+        <p id="vnote" class="verdict" style="min-height:0;margin:0;flex:1"></p>
+        <button class="ghost" id="vreset" type="button">Fair die</button>
+      </div>`;
 
     const svg = host.querySelector('#vsvg');
     const plot = createPlot(svg, (W, H) => {
-      const maxX = Math.max(20, history.length);
-      const sc = scales(W, H, [1, maxX], [0, 1]);
-      let out = gridY(sc, [0, 0.25, 0.5, 0.75, 1], W, (v) => `${Math.round(v * 100)}%`);
-      out += `<line x1="${sc.pad.l}" x2="${W - sc.pad.r}" y1="${sc.y(trueP)}" y2="${sc.y(trueP)}" stroke="var(--teal)" stroke-width="2" stroke-dasharray="5 5"/>`;
+      const weights = getWeights();
+      const ev = EVENTS[eventKey];
+      const yMax = Math.max(0.32, ...weights) * 1.18;
+      const sc = scales(W, H, [0.4, 6.6], [0, yMax]);
+      let out = gridY(sc, [0, yMax / 2, yMax * 0.85], W, (v) => `${Math.round(v * 100)}%`);
+      const bw = Math.max(24, ((W - sc.pad.l - sc.pad.r) / 6) * 0.62);
 
-      if (history.length > 1) {
-        const step = Math.max(1, Math.floor(history.length / 260));
-        const pts = [];
-        for (let i = 0; i < history.length; i += step) pts.push([i + 1, history[i]]);
-        pts.push([history.length, history[history.length - 1]]);
-        out += `<path d="${polyline(pts, sc)}" stroke="var(--gold)" stroke-width="2.5" fill="none"/>`;
-      }
+      weights.forEach((w, idx) => {
+        const face = idx + 1;
+        const inA = ev.faces.includes(face);
+        const cx = sc.x(face);
+        const yTop = sc.y(w);
+        const y0 = sc.y(0);
+        out += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${yTop.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, y0 - yTop).toFixed(1)}" rx="3" fill="${inA ? 'var(--gold)' : 'var(--mute)'}" opacity="${inA ? 0.92 : 0.35}"/>`;
+        out += `<text x="${cx.toFixed(1)}" y="${(yTop - 6).toFixed(1)}" text-anchor="middle" fill="${inA ? 'var(--gold)' : 'var(--mute)'}">${(w * 100).toFixed(1)}%</text>`;
+        out += `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle">${face}</text>`;
+      });
+      out += `<text x="${sc.pad.l + 10}" y="${sc.pad.t + 10}" fill="var(--gold)">■ In event A = ${ev.setText}</text>`;
       return out + axes(sc, W, H);
     });
 
     const sync = () => {
-      host.querySelector('#vpo').textContent = `${Math.round(trueP * 100)}%`;
-      host.querySelector('#mN').textContent = history.length.toLocaleString('en');
-      host.querySelector('#mObs').textContent = history.length ? pct(history[history.length - 1], 1) : '—';
-      host.querySelector('#mTrue').textContent = `${Math.round(trueP * 100)}%`;
+      const weights = getWeights();
+      const ev = EVENTS[eventKey];
+      const muA = ev.faces.reduce((sum, f) => sum + weights[f - 1], 0);
+      const biasPct = Math.round(bias * 100);
+      host.querySelector('#vbiaso').textContent =
+        biasPct === 0 ? 'Fair (0)' : biasPct < 0 ? `Low ${biasPct}` : `High +${biasPct}`;
+      host.querySelector('#mMuA').textContent = muA.toFixed(3);
+      host.querySelector('#mProb').textContent =
+        biasPct === 0 && eventKey === 'lt3'
+          ? '1/3 (33.3%)'
+          : biasPct === 0 && eventKey === 'even'
+          ? '1/2 (50.0%)'
+          : biasPct === 0 && eventKey === 'ge5'
+          ? '1/3 (33.3%)'
+          : pct(muA, 1);
+      host.querySelector('#vnote').innerHTML =
+        biasPct === 0
+          ? `<b>Fair die:</b> every face has equal measure 1/6, so μ(${ev.setText}) / μ({1..6}) = <b>${ev.faces.length}/6</b>.`
+          : `<b>Biased die:</b> the faces no longer share equal weight, yet P(A) is still the exact ratio <b>${muA.toFixed(3)} / 1.000 = ${pct(muA, 1)}</b>.`;
       plot.draw();
     };
 
-    host.querySelectorAll('[data-add]').forEach((b) => {
+    host.querySelectorAll('[data-ev]').forEach((b) => {
       b.onclick = () => {
-        addTrials(+b.dataset.add);
+        eventKey = b.dataset.ev;
+        host.querySelectorAll('[data-ev]').forEach((o) => o.setAttribute('aria-pressed', o === b));
         pop(4);
         sync();
         onExplore();
       };
     });
-    host.querySelector('#vreset').onclick = () => { history = []; hits = 0; sync(); };
-    host.querySelector('#vp').oninput = (e) => { trueP = +e.target.value / 100; history = []; hits = 0; addTrials(25); sync(); onExplore(); };
+    host.querySelector('#vbias').oninput = (e) => {
+      bias = +e.target.value / 100;
+      sync();
+      onExplore();
+    };
+    host.querySelector('#vreset').onclick = () => {
+      bias = 0;
+      host.querySelector('#vbias').value = 0;
+      pop(5);
+      sync();
+    };
 
-    addTrials(25);
     sync();
     return () => plot.destroy();
   },
 
-  // 2.2 Random Variables: stacking sum of two dice into PMF
+  // 2.2 Random Variables: mapping 36-outcome dice space Ω onto different functions X(ω) and their PMFs
   '2.2': (host, onExplore) => {
-    const counts = Array(13).fill(0);
-    let total = 0;
-    let lastRoll = '—';
-    const theo = [0, 0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1].map((w) => w / 36);
+    const RULES = {
+      sum: {
+        label: 'Sum  X = d₁ + d₂',
+        expr: 'd₁ + d₂',
+        fn: (d1, d2) => d1 + d2,
+        domain: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        defaultSel: 7,
+      },
+      max: {
+        label: 'Best of two  X = max(d₁, d₂)',
+        expr: 'max(d₁, d₂)',
+        fn: (d1, d2) => Math.max(d1, d2),
+        domain: [1, 2, 3, 4, 5, 6],
+        defaultSel: 6,
+      },
+      spread: {
+        label: 'Spread  X = |d₁ − d₂|',
+        expr: '|d₁ − d₂|',
+        fn: (d1, d2) => Math.abs(d1 - d2),
+        domain: [0, 1, 2, 3, 4, 5],
+        defaultSel: 1,
+      },
+    };
 
-    const roll = (n) => {
+    let ruleKey = 'sum';
+    let selectedX = RULES.sum.defaultSel;
+    let lastPair = null;
+    let total = 0;
+    // Store simulated outcomes directly on Ω (6×6 pairs) so switching X(ω) remaps the exact same draws!
+    const pairCounts = Array.from({ length: 6 }, () => Array(6).fill(0));
+
+    const roll = (n, randFn = Math.random) => {
       for (let i = 0; i < n; i++) {
-        const d1 = 1 + ((Math.random() * 6) | 0);
-        const d2 = 1 + ((Math.random() * 6) | 0);
-        counts[d1 + d2]++;
+        const d1 = 1 + Math.min(5, Math.floor(randFn() * 6));
+        const d2 = 1 + Math.min(5, Math.floor(randFn() * 6));
+        pairCounts[d1 - 1][d2 - 1]++;
         total++;
-        lastRoll = `${d1} + ${d2} = ${d1 + d2}`;
+        lastPair = [d1, d2];
       }
+    };
+
+    const computeStats = () => {
+      const rule = RULES[ruleKey];
+      const preimageCount = {};
+      const preimagePairs = {};
+      const empCount = {};
+      rule.domain.forEach((x) => {
+        preimageCount[x] = 0;
+        preimagePairs[x] = [];
+        empCount[x] = 0;
+      });
+      let theoMean = 0;
+      let empSum = 0;
+      for (let d1 = 1; d1 <= 6; d1++) {
+        for (let d2 = 1; d2 <= 6; d2++) {
+          const val = rule.fn(d1, d2);
+          preimageCount[val]++;
+          preimagePairs[val].push(`(${d1},${d2})`);
+          theoMean += val / 36;
+          const c = pairCounts[d1 - 1][d2 - 1];
+          empCount[val] += c;
+          empSum += c * val;
+        }
+      }
+      return {
+        rule,
+        preimageCount,
+        preimagePairs,
+        empCount,
+        theoMean,
+        empMean: total ? empSum / total : null,
+      };
     };
 
     host.innerHTML = `
-      <svg id="vsvg" class="plot low" role="img" aria-label="Empirical vs theoretical distribution of two dice sum"></svg>
+      <div class="seg wrap" role="group" aria-label="Choose random variable rule X on Ω">
+        <button data-rv="sum" aria-pressed="true">${RULES.sum.label}</button>
+        <button data-rv="max">${RULES.max.label}</button>
+        <button data-rv="spread">${RULES.spread.label}</button>
+      </div>
+      <svg id="vsvg" class="plot" role="img" aria-label="6 by 6 dice sample space Omega mapped onto Probability Mass Function P(X = x)"></svg>
       <div class="viz-metrics">
-        <div class="viz-metric"><span>Total Rolls</span><strong id="mTot">0</strong></div>
-        <div class="viz-metric"><span>Last Outcome</span><strong id="mLast" class="t-gold">—</strong></div>
-        <div class="viz-metric"><span>Empirical Mean</span><strong id="mMean" class="t-teal">—</strong></div>
+        <div class="viz-metric"><span>Selected value</span><strong id="mVal" class="t-gold">—</strong></div>
+        <div class="viz-metric"><span>Exact PMF |X⁻¹(x)| / 36</span><strong id="mExact" class="t-gold">—</strong></div>
+        <div class="viz-metric"><span id="mEmpLbl">Simulated (0 rolls)</span><strong id="mEmp" class="t-teal">—</strong></div>
       </div>
       <div class="row">
-        <button class="chip" data-r="1">Roll 1×</button>
-        <button class="chip" data-r="25">Roll 25×</button>
-        <button class="btn" data-r="250">Roll 250×</button>
-        <button class="ghost" id="vreset">Clear</button>
-      </div>`;
+        <button class="chip" data-r="1" type="button">Roll 1×</button>
+        <button class="chip" data-r="50" type="button">Roll 50×</button>
+        <button class="btn" data-r="500" type="button">Roll 500×</button>
+        <button class="ghost" id="vreset" type="button">Reset</button>
+      </div>
+      <p id="vnote" class="verdict"></p>`;
 
     const svg = host.querySelector('#vsvg');
     const plot = createPlot(svg, (W, H) => {
-      const sc = scales(W, H, [1.3, 12.7], [0, 0.24]);
-      let out = gridY(sc, [0, 0.08, 0.16, 0.24], W, (v) => `${Math.round(v * 100)}%`);
-      const bw = (sc.x(3) - sc.x(2)) * 0.68;
-
-      for (let s = 2; s <= 12; s++) {
-        const emp = total ? counts[s] / total : 0;
-        const cx = sc.x(s);
-        const y0 = sc.y(0);
-        const yE = sc.y(emp);
-        out += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${yE.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, y0 - yE).toFixed(1)}" rx="2" fill="var(--blue)" opacity="0.8"/>`;
-        out += `<line x1="${(cx - bw / 2).toFixed(1)}" x2="${(cx + bw / 2).toFixed(1)}" y1="${sc.y(theo[s]).toFixed(1)}" y2="${sc.y(theo[s]).toFixed(1)}" stroke="var(--gold)" stroke-width="3"/>`;
-        out += `<text x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle">${s}</text>`;
+      const narrow = W < 520;
+      const wantH = narrow ? '450px' : '';
+      if (svg.style.height !== wantH) {
+        svg.style.height = wantH;
       }
-      out += `<text x="${sc.pad.l + 10}" y="${sc.pad.t + 10}" fill="var(--gold)">— Theoretical PMF</text>`;
-      return out + axes(sc, W, H);
+
+      const { rule, preimageCount, empCount } = computeStats();
+      const dom = rule.domain;
+      let out = '';
+
+      // 1. Sample space Ω (6×6 grid of ordered pairs)
+      const gridSide = narrow ? 168 : Math.min(210, Math.floor(W * 0.33), H - 82);
+      const cell = gridSide / 6;
+      const gx0 = narrow ? Math.round((W - gridSide) / 2) : 28;
+      const gy0 = narrow ? 36 : 46;
+
+      if (narrow) {
+        out += `<text x="${(W / 2).toFixed(1)}" y="15" text-anchor="middle" fill="var(--mute)" font-weight="600">Ω: 36 PAIRS (d₁, d₂) — tap any cell</text>`;
+      } else {
+        out += `<text x="${gx0}" y="18" fill="var(--mute)" font-weight="600">Ω: 36 PAIRS (d₁, d₂)</text>`;
+      }
+
+      for (let i = 1; i <= 6; i++) {
+        const cx = gx0 + (i - 0.5) * cell;
+        const cy = gy0 + (i - 0.5) * cell + 4;
+        out += `<text x="${cx.toFixed(1)}" y="${(gy0 - 7).toFixed(1)}" text-anchor="middle" style="font-size:10.5px">${i}</text>`;
+        out += `<text x="${(gx0 - 7).toFixed(1)}" y="${cy.toFixed(1)}" text-anchor="end" style="font-size:10.5px">${i}</text>`;
+      }
+
+      for (let d1 = 1; d1 <= 6; d1++) {
+        for (let d2 = 1; d2 <= 6; d2++) {
+          const val = rule.fn(d1, d2);
+          const inPre = val === selectedX;
+          const isLast = lastPair && lastPair[0] === d1 && lastPair[1] === d2;
+          const rx = gx0 + (d2 - 1) * cell + 1.4;
+          const ry = gy0 + (d1 - 1) * cell + 1.4;
+          const rw = cell - 2.8;
+          out += `<g data-xval="${val}" data-d1="${d1}" data-d2="${d2}" style="cursor:pointer">`;
+          out += `<rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${rw.toFixed(1)}" height="${rw.toFixed(1)}" rx="3" fill="${inPre ? 'var(--gold)' : 'var(--mute)'}" fill-opacity="${inPre ? 0.92 : 0.18}" stroke="${isLast ? 'var(--teal)' : inPre ? 'var(--gold)' : 'none'}" stroke-width="${isLast ? 2.4 : 1}"/>`;
+          out += `<text x="${(rx + rw / 2).toFixed(1)}" y="${(ry + rw / 2 + 4).toFixed(1)}" text-anchor="middle" style="font-size:${cell < 30 ? '10.5px' : '11.5px'};font-weight:${inPre ? 700 : 500};fill:${inPre ? 'var(--dark)' : 'var(--ink)'}">${val}</text>`;
+          out += `</g>`;
+        }
+      }
+
+      if (!narrow) {
+        out += `<text x="${(gx0 + gridSide / 2).toFixed(1)}" y="${(gy0 + gridSide + 19).toFixed(1)}" text-anchor="middle" style="font-size:10.5px;fill:var(--mute)">Click cell or bar to inspect X⁻¹(x)</text>`;
+        if (lastPair) {
+          const lv = rule.fn(lastPair[0], lastPair[1]);
+          out += `<text x="${(gx0 + gridSide / 2).toFixed(1)}" y="${(gy0 + gridSide + 36).toFixed(1)}" text-anchor="middle" style="font-size:11px;fill:var(--teal);font-weight:600">Last ω = (${lastPair[0]}, ${lastPair[1]}) → X = ${lv}</text>`;
+        }
+      }
+
+      // 2. Pushforward PMF & Simulated Frequency Chart
+      const peakP = Math.max(
+        ...dom.map((x) => Math.max(preimageCount[x] / 36, total ? empCount[x] / total : 0))
+      );
+      const yTicks =
+        peakP > 0.36 ? [0, 0.5, 1.0] : ruleKey === 'sum' && peakP <= 0.24 ? [0, 0.1, 0.2] : [0, 0.15, 0.3];
+      const yMax = peakP > 0.36 ? Math.min(1.06, Math.max(0.55, peakP * 1.12)) : yTicks[2] * 1.24;
+
+      const cPad = narrow
+        ? { l: 48, r: 14, t: 236, b: 36 }
+        : { l: gx0 + gridSide + 62, r: 14, t: 38, b: 38 };
+      const xMin = dom[0] - 0.65;
+      const xMax = dom[dom.length - 1] + 0.65;
+      const sc = scales(W, H, [xMin, xMax], [0, yMax], cPad);
+
+      const legY = narrow ? 222 : 18;
+      out += `<text x="${cPad.l}" y="${legY}" style="font-size:11px;fill:var(--blue);font-weight:600">■ Simulated</text>`;
+      out += `<text x="${cPad.l + 88}" y="${legY}" style="font-size:11px;fill:var(--gold);font-weight:600">■ Preimage x</text>`;
+      out += `<text x="${W - cPad.r}" y="${legY}" text-anchor="end" style="font-size:11px;fill:var(--ink);font-weight:600">— Exact PMF</text>`;
+
+      out += gridY(sc, yTicks, W, (v) => `${Math.round(v * 100)}%`);
+
+      const stepPx = dom.length > 1 ? sc.x(dom[1]) - sc.x(dom[0]) : sc.pw * 0.5;
+      const bw = Math.max(10, Math.min(36, stepPx * 0.66));
+      const y0 = sc.y(0);
+
+      dom.forEach((x) => {
+        const emp = total ? empCount[x] / total : 0;
+        const theo = preimageCount[x] / 36;
+        const isSel = x === selectedX;
+        const cx = sc.x(x);
+        const yE = sc.y(emp);
+        const yT = sc.y(theo);
+
+        out += `<g data-xval="${x}" style="cursor:pointer">`;
+        // Invisible full-height hit target so bars with 0 rolls are still easy to click
+        out += `<rect x="${(cx - stepPx / 2).toFixed(1)}" y="${cPad.t}" width="${stepPx.toFixed(1)}" height="${(y0 - cPad.t + 20).toFixed(1)}" fill="transparent"/>`;
+        out += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${yE.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, y0 - yE).toFixed(1)}" rx="2.5" fill="${isSel ? 'var(--gold)' : 'var(--blue)'}" opacity="${isSel ? 0.9 : 0.76}"/>`;
+        out += `<line x1="${(cx - bw / 2 - 2).toFixed(1)}" x2="${(cx + bw / 2 + 2).toFixed(1)}" y1="${yT.toFixed(1)}" y2="${yT.toFixed(1)}" stroke="${isSel ? 'var(--ink)' : 'var(--gold)'}" stroke-width="3" stroke-linecap="round"/>`;
+        out += `<text x="${cx.toFixed(1)}" y="${H - cPad.b + 15}" text-anchor="middle" style="fill:${isSel ? 'var(--gold)' : 'var(--mute)'};font-weight:${isSel ? 700 : 500}">${x}</text>`;
+        out += `</g>`;
+      });
+
+      out += axes(sc, W, H);
+      out += axisLabels(W, H, sc, `Value x = ${rule.expr}`, '');
+      const yMid = (cPad.t + H - cPad.b) / 2;
+      const yLblX = cPad.l - 38;
+      out += `<text x="${yLblX}" y="${yMid.toFixed(1)}" text-anchor="middle" transform="rotate(-90 ${yLblX} ${yMid.toFixed(1)})" style="font-size:10px;fill:var(--mute);opacity:0.85">P(X = x)</text>`;
+      return out;
     });
 
     const sync = () => {
-      let sum = 0;
-      for (let s = 2; s <= 12; s++) sum += s * counts[s];
-      host.querySelector('#mTot').textContent = total.toLocaleString('en');
-      host.querySelector('#mLast').textContent = lastRoll;
-      host.querySelector('#mMean').textContent = total ? (sum / total).toFixed(2) : '—';
+      const { rule, preimageCount, preimagePairs, empCount, theoMean, empMean } = computeStats();
+      if (!rule.domain.includes(selectedX)) selectedX = rule.defaultSel;
+      const k = preimageCount[selectedX];
+      const theoP = k / 36;
+      const empK = empCount[selectedX];
+      const empP = total ? empK / total : null;
+
+      host.querySelector('#mVal').textContent = `X = ${selectedX}`;
+      host.querySelector('#mExact').textContent = `${k}/36 (${pct(theoP, 1)})`;
+      host.querySelector('#mEmpLbl').textContent = `Simulated (${total.toLocaleString('en')} rolls)`;
+      host.querySelector('#mEmp').textContent = total ? `${pct(empP, 1)} (${empK})` : '—';
+
+      const pairsList =
+        preimagePairs[selectedX].length <= 6
+          ? preimagePairs[selectedX].join(', ')
+          : `${preimagePairs[selectedX].slice(0, 5).join(', ')}, … (${k} pairs)`;
+      const meanNote = total
+        ? ` Sample mean <b>x̄ = ${empMean.toFixed(2)}</b> vs. theoretical <b>E[X] = ${theoMean.toFixed(2)}</b>.`
+        : ` Roll the dice to compare empirical frequencies against <b>E[X] = ${theoMean.toFixed(2)}</b>.`;
+
+      host.querySelector('#vnote').innerHTML =
+        `<b>Preimage X⁻¹(${selectedX}) = {${pairsList}}:</b> ${k} of 36 outcomes in Ω map to <b>${selectedX}</b>, giving exact mass <b>${k}/36 = ${pct(theoP, 1)}</b>.${meanNote}`;
       plot.draw();
     };
 
-    host.querySelectorAll('[data-r]').forEach((b) => {
-      b.onclick = () => { roll(+b.dataset.r); pop(3); sync(); onExplore(); };
+    svg.onclick = (e) => {
+      const el = e.target.closest('[data-xval]');
+      if (!el) return;
+      selectedX = +el.dataset.xval;
+      if (el.dataset.d1) {
+        lastPair = [+el.dataset.d1, +el.dataset.d2];
+      }
+      pop(3);
+      sync();
+      onExplore();
+    };
+
+    host.querySelectorAll('[data-rv]').forEach((b) => {
+      b.onclick = () => {
+        ruleKey = b.dataset.rv;
+        selectedX = RULES[ruleKey].defaultSel;
+        host.querySelectorAll('[data-rv]').forEach((o) => o.setAttribute('aria-pressed', o === b));
+        pop(4);
+        sync();
+        onExplore();
+      };
     });
-    host.querySelector('#vreset').onclick = () => { counts.fill(0); total = 0; lastRoll = '—'; sync(); };
-    roll(36);
+
+    host.querySelectorAll('[data-r]').forEach((b) => {
+      b.onclick = () => {
+        const n = +b.dataset.r;
+        roll(n);
+        if (n === 1 && lastPair) {
+          selectedX = RULES[ruleKey].fn(lastPair[0], lastPair[1]);
+        }
+        pop(3);
+        sync();
+        onExplore();
+      };
+    });
+
+    host.querySelector('#vreset').onclick = () => {
+      pairCounts.forEach((row) => row.fill(0));
+      total = 0;
+      lastPair = null;
+      selectedX = RULES[ruleKey].defaultSel;
+      pop(4);
+      sync();
+    };
+
+    // Seed 36 reproducible starter rolls on initial mount so both Ω and the PMF bars feel alive immediately
+    roll(36, rng(222));
+    lastPair = null;
     sync();
     return () => plot.destroy();
   },
@@ -500,14 +747,20 @@ export const VIZ_1 = {
       const pdfSub = xs.filter((x) => x >= lo && x <= hi).map((x) => [x, pdf(x)]);
       const cdfPts = xs.map((x) => [x, cdf(x)]);
 
-      let out = `<text x="${scTop.pad.l + 8}" y="${scTop.pad.t + 8}" fill="var(--mute)">PDF f(x) — shaded area</text>`;
+      let out = gridY(scTop, [0, 0.2, 0.4], W, (v) => v.toFixed(1));
+      out += `<text x="${scTop.pad.l + 8}" y="${scTop.pad.t + 8}" fill="var(--mute)">PDF f(x) — shaded area</text>`;
       if (pdfSub.length > 1) out += `<path d="${areaPath(pdfSub, scTop, 0)}" fill="var(--gold)" opacity="0.3"/>`;
       out += `<path d="${polyline(pdfPts, scTop)}" class="curve"/>`;
       out += `<line x1="${scTop.pad.l}" x2="${W - scTop.pad.r}" y1="${scTop.y(0)}" y2="${scTop.y(0)}" class="axis"/>`;
 
+      out += gridY(scB, [0, 0.5, 1], W, (v) => `${Math.round(v * 100)}%`);
       out += `<text x="${scB.pad.l + 8}" y="${mid + 18}" fill="var(--mute)">CDF F(x) — vertical jump</text>`;
       out += `<path d="${polyline(cdfPts, scB)}" stroke="var(--teal)" stroke-width="2.6" fill="none"/>`;
       out += `<line x1="${scB.pad.l}" x2="${W - scB.pad.r}" y1="${yBot(0)}" y2="${yBot(0)}" class="axis"/>`;
+      [-4, -2, 0, 2, 4].forEach((t) => {
+        const tx = scB.x(t);
+        out += `<text x="${tx.toFixed(1)}" y="${H - 10}" text-anchor="middle">${signed(t, 0)}</text>`;
+      });
 
       // Vertical guides + jump bracket
       const xLo = scTop.x(lo);

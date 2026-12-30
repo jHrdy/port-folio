@@ -19,8 +19,8 @@ export const modules = [
     color: 'blue',
     line: 'Turn chance into numbers.',
     lessons: [
-      ['What Is Probability?', 'Probability is a long-run frequency.', 'Flip a coin 10, 100, and 1,000 times and watch the frequency settle.'],
-      ['Random Variables', 'A random variable gives every outcome a number.', 'Throw dice onto a number line and stack the results.'],
+      ['What Is Probability?', 'From counting outcomes and measuring areas to ratios of measures.', 'Bias a six-sided die and watch the ratio of measures μ(A) / μ(Ω) change.'],
+      ['Random Variables', 'A function from the sample space Ω to the real line — turning raw outcomes into numbers you can calculate with.', 'Switch rules X(ω) on a 36-outcome dice grid, inspect preimages, and roll up to 500× to match the PMF.'],
       ['PDF and CDF', 'Probability is the area under the density.', 'Select an area on one chart and see its height on the other.'],
       ['Expected Value', 'Expected value is a weighted average.', 'Design a slot machine and find out who wins.'],
       ['Conditional Probability', 'New information changes the odds.', 'Filter a crowd of 400 signals and count how many are real.'],

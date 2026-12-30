@@ -80,7 +80,7 @@ export function renderRichLesson(main, x) {
 
       <footer class="site-foot">
         <div class="in">
-          <span><b>Sigmaplay</b> — Lesson ${x.id} of ${all.length}</span>
+          <span><b>Port-folio</b> — Lesson ${x.id} of ${all.length}</span>
           <span class="row">
             <a href="#map">Course map</a>
             <a href="#normal-distribution">Lesson 3.3</a>

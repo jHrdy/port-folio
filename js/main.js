@@ -132,12 +132,12 @@ function navigate(isInitial) {
   document.body.classList.toggle('inlesson', showSidebar);
 
   document.title = foundLesson
-    ? `${foundLesson.id} ${foundLesson.title} — Sigmaplay`
+    ? `${foundLesson.id} ${foundLesson.title} — Port-folio`
     : isLab
-    ? 'Portfolio Lab — Sigmaplay'
+    ? 'Portfolio Lab — Port-folio'
     : hash === 'map'
-    ? 'Course map — Sigmaplay'
-    : 'Sigmaplay — Interactive Portfolio Maths & Optimization';
+    ? 'Course map — Port-folio'
+    : 'Port-folio — Interactive Portfolio Maths & Optimization';
 
   document.querySelectorAll('.topnav a[data-nav]').forEach((a) => {
     if (a.dataset.nav === hash) a.setAttribute('aria-current', 'page');

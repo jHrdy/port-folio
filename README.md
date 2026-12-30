@@ -1,4 +1,4 @@
-# Sigmaplay
+# Port-folio
 
 Interactive course and sandbox for learning portfolio optimization by hand.
 
@@ -13,10 +13,10 @@ Interactive course and sandbox for learning portfolio optimization by hand.
 ## Project structure
 
 ```text
-sigmaplay/
+port-folio/
 ├── index.html          # Entry point, metadata, and layout shell
 ├── DESIGN.md           # Visual identity & design system documentation
-├── favicon.svg         # Brand bell-curve icon
+├── favicon.svg         # Brand anchor icon
 ├── css/
 │   ├── tokens.css      # Color palettes (Dark & Warm Paper Light) and typography
 │   ├── base.css        # Layout, top bar, sidebar, and base typography
@@ -54,8 +54,8 @@ No build step is required. Every asset path is relative and routing uses URL has
 1. Push this repository to GitHub (`main` branch).
 2. In GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 3. To publish or update the live site (manual prod release):
-   - Go to **Actions → Deploy Sigmaplay to GitHub Pages → Run workflow** (or publish a GitHub Release).
+   - Go to **Actions → Deploy Port-folio to GitHub Pages → Run workflow** (or publish a GitHub Release).
    - The workflow checks every JS module with `node --check`, packages only production files (`index.html`, `favicon.svg`, `css/`, `js/`, and optional `CNAME`), and deploys to GitHub Pages.
-4. For a custom subdomain (e.g., `sigmaplay.yourdomain.com`):
-   - Add a `CNAME` DNS record pointing `sigmaplay` to `<your-username>.github.io`.
-   - Enter `sigmaplay.yourdomain.com` under **Custom domain** in GitHub Pages settings and enable **Enforce HTTPS**.
+4. For a custom subdomain (e.g., `port-folio.yourdomain.com`):
+   - Add a `CNAME` DNS record pointing `port-folio` to `<your-username>.github.io`.
+   - Enter `port-folio.yourdomain.com` under **Custom domain** in GitHub Pages settings and enable **Enforce HTTPS**.

@@ -1,8 +1,8 @@
-# Sigmaplay — Visual Identity & Design System (`DESIGN.md`)
+# Port-folio — Visual Identity & Design System (`DESIGN.md`)
 
 ## Creative Direction: Playful Scientific Editorial
 
-Sigmaplay is designed as an **interactive scientific publication about quantitative finance**, combining:
+Port-folio is designed as an **interactive scientific publication about quantitative finance** — a safe harbor (*port*) for learning portfolio math through direct experimentation, combining:
 - **Seeing Theory's** visual mathematical storytelling.
 - **Chess.com's** tactile, direct-manipulation interaction design.
 - **W3Schools'** clear, modular educational structure.

@@ -267,7 +267,7 @@ export function portfolioLab(main) {
 
     <footer class="site-foot">
       <div class="in">
-        <span><b>Sigmaplay</b> — Portfolio Lab (illustrative annualized assumptions &amp; crisis stress regimes)</span>
+        <span><b>Port-folio</b> — Portfolio Lab (illustrative annualized assumptions &amp; crisis stress regimes)</span>
         <span class="row">
           <a href="#normal-distribution">Lesson 3.3</a>
           <a href="#map">Course map</a>

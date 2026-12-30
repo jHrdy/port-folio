@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sigmaplay — Interactive Portfolio Maths &amp; Optimization</title>
+  <title>Port-folio — Interactive Portfolio Maths &amp; Optimization</title>
   <meta name="description" content="Learn portfolio optimization by hand. Explore Markov price paths, drag bell curves, map the efficient frontier, and stress-test portfolios through real market crises.">
   <meta name="theme-color" content="#141416">
 
   <!-- Open Graph / Social -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Sigmaplay — Portfolio Maths You Can Play With">
+  <meta property="og:title" content="Port-folio — Portfolio Maths You Can Play With">
   <meta property="og:description" content="An interactive scientific publication and Portfolio Lab teaching statistics, distributions, risk, and portfolio optimization through hands-on visual experiments.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Sigmaplay — Portfolio Maths You Can Play With">
+  <meta name="twitter:title" content="Port-folio — Portfolio Maths You Can Play With">
   <meta name="twitter:description" content="Explore Markov price paths, drag bell curves, map the efficient frontier, and stress-test portfolios through real market crises.">
 
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
@@ -27,7 +27,7 @@
 
   <script>
     try {
-      const saved = JSON.parse(localStorage.getItem('sigmaplay') || '{}');
+      const saved = JSON.parse(localStorage.getItem('port-folio') || '{}');
       const mode = saved.mode === 'light' ? 'light' : 'dark';
       document.documentElement.dataset.mode = mode;
       const meta = document.querySelector('meta[name="theme-color"]');
@@ -41,12 +41,17 @@
   <header class="top">
     <button id="menu" class="ghost" aria-expanded="false" aria-controls="side">Lessons</button>
 
-    <a class="logo" href="#home" aria-label="Sigmaplay home">
-      <svg viewBox="0 0 40 28" aria-hidden="true">
-        <path d="M2 25C13 25 13 4 20 4s7 21 18 21" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round"/>
-        <circle cx="20" cy="4" r="2.8" fill="var(--ink)"/>
+    <a class="logo" href="#home" aria-label="Port-folio home">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="16" cy="6.5" r="2.6" stroke-width="2.2"/>
+          <line x1="16" y1="9.2" x2="16" y2="26.5" stroke-width="2.4"/>
+          <line x1="10" y1="13.2" x2="22" y2="13.2" stroke-width="2.2"/>
+          <path d="M6.5 19.5a9.5 7.5 0 0 0 19 0" stroke-width="2.4"/>
+          <path d="M4.8 21l1.7-2.6 2.5 1.8M27.2 21l-1.7-2.6-2.5 1.8" stroke-width="2"/>
+        </g>
       </svg>
-      <span>Sigmaplay</span>
+      <span>Port-folio</span>
     </a>
 
     <nav class="topnav" aria-label="Primary">

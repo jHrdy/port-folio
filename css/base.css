@@ -183,7 +183,8 @@ main:focus {
 }
 
 .logo svg {
-  width: 28px;
+  width: 24px;
+  height: 24px;
   color: var(--gold);
 }
 

@@ -1,4 +1,4 @@
-name: Deploy Sigmaplay to GitHub Pages
+name: Deploy Port-folio to GitHub Pages
 
 on:
   # Manual "prod release" trigger from the GitHub Actions tab

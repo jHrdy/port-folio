@@ -1,5 +1,5 @@
 // Client-side progress & preferences store (persisted in localStorage).
-const STORAGE_KEY = 'sigmaplay';
+const STORAGE_KEY = 'port-folio';
 
 const formatDay = (date = new Date()) =>
   `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;

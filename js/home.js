@@ -9,7 +9,7 @@ const featuredLesson = all.find((x) => x.deepDive);
 const footerHTML = () => `
   <footer class="site-foot">
     <div class="in">
-      <span><b>Sigmaplay</b> — Interactive quantitative finance &amp; portfolio optimization</span>
+      <span><b>Port-folio</b> — Interactive quantitative finance &amp; portfolio optimization</span>
       <span class="row">
         <a href="#lesson-1-1">Lesson 1.1</a>
         <a href="#normal-distribution">Lesson 3.3</a>
